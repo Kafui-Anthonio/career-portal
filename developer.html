@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Portal | Career Application System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Smooth custom scrollbar for tables */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Custom Toast Notification Banner (No alert() used) -->
+    <div id="toastBanner" class="fixed top-4 right-4 z-[60] max-w-sm w-full transform transition-all duration-300 translate-y-[-150%] opacity-0 pointer-events-none">
+        <div class="rounded-xl p-4 shadow-xl border border-slate-200 bg-white flex items-start gap-3 pointer-events-auto">
+            <div id="toastIcon" class="shrink-0 mt-0.5"></div>
+            <div class="flex-1 text-sm">
+                <p id="toastTitle" class="font-bold text-slate-900"></p>
+                <p id="toastMessage" class="text-slate-600 mt-0.5 text-xs leading-relaxed"></p>
+            </div>
+            <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: STRICT TWO-USER AUTHENTICATION SCREEN (STASCO & TITO ONLY)    -->
+    <!-- ===================================================================== -->
+    <section id="authSection" class="flex-1 flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 relative overflow-hidden">
+        <!-- Subtle decorative background glow -->
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="w-full max-w-md relative z-10">
+            <!-- Auth Card -->
+            <div class="bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+                <!-- Card Header -->
+                <div class="px-6 sm:px-8 pt-8 pb-6 text-center border-b border-slate-800/80">
+                    <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-400 mx-auto flex items-center justify-center mb-4 shadow-inner">
+                        <i data-lucide="shield-lock" class="w-7 h-7"></i>
+                    </div>
+                    <h1 class="text-2xl font-extrabold text-white tracking-tight">Developer Portal Access</h1>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1.5">Restricted administrative area for authorized developers</p>
+                </div>
+
+                <!-- Card Body -->
+                <div class="p-6 sm:p-8">
+
+                    <!-- STEP 1: USERNAME VERIFICATION -->
+                    <form id="usernameForm" class="space-y-5" novalidate>
+                        <div>
+                            <label for="usernameInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                                Developer Username
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                                    <i data-lucide="user" class="w-4 h-4"></i>
+                                </div>
+                                <input type="text" id="usernameInput" autocomplete="username" required
+                                    placeholder="Enter your username"
+                                    class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/80 border border-slate-700 text-white placeholder-slate-500 text-sm focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 outline-none transition">
+                            </div>
+                        </div>
+
+                        <!-- Error Message Box -->
+                        <div id="usernameError" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/40 p-3.5 flex items-start gap-2.5 text-rose-300 text-xs leading-relaxed">
+                            <i data-lucide="alert-octagon" class="w-4 h-4 shrink-0 mt-0.5 text-rose-400"></i>
+                            <span id="usernameErrorText">Access Denied. Only authorized developers (Stasco or Tito) can access this portal.</span>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                            <span>Continue</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+
+                    <!-- STEP 2A: FIRST-TIME PASSWORD CREATION -->
+                    <form id="setupPasswordForm" class="hidden space-y-5" novalidate>
+                        <div class="rounded-xl bg-indigo-500/10 border border-indigo-400/30 p-4">
+                            <div class="flex items-center gap-2 text-indigo-300 font-bold text-sm">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                <span>First-Time Setup: Create Your Password</span>
+                            </div>
+                            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                                Welcome, <strong id="setupDevName" class="text-white">Developer</strong>! Since this is your first login on this browser, please set a secure password (minimum 6 characters).
+                            </p>
+                        </div>
+
+                        <!-- New Password -->
+                        <div>
+                            <label for="setupNewPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                                New Password
+                            </label>
+                            <div class="relative">
+                                <input type="password" id="setupNewPassword" required minlength="6"
+                                    placeholder="Minimum 6 characters"
+                                    class="w-full pl-4 pr-11 py-3 rounded-xl bg-slate-950/80 border border-slate-700 text-white placeholder-slate-500 text-sm focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 outline-none transition">
+                                <button type="button" data-toggle-pw="setupNewPassword"
+                                    class="pw-toggle-btn absolute inset-y-0 right-0 px-3.5 text-slate-400 hover:text-slate-200 flex items-center cursor-pointer"
+                                    title="Show/Hide Password">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div>
+                            <label for="setupConfirmPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                                Confirm Password
+                            </label>
+                            <div class="relative">
+                                <input type="password" id="setupConfirmPassword" required minlength="6"
+                                    placeholder="Re-enter your password"
+                                    class="w-full pl-4 pr-11 py-3 rounded-xl bg-slate-950/80 border border-slate-700 text-white placeholder-slate-500 text-sm focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 outline-none transition">
+                                <button type="button" data-toggle-pw="setupConfirmPassword"
+                                    class="pw-toggle-btn absolute inset-y-0 right-0 px-3.5 text-slate-400 hover:text-slate-200 flex items-center cursor-pointer"
+                                    title="Show/Hide Password">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Setup Error -->
+                        <div id="setupError" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/40 p-3 flex items-start gap-2 text-rose-300 text-xs">
+                            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5 text-rose-400"></i>
+                            <span id="setupErrorText"></span>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="key-round" class="w-4 h-4"></i>
+                            <span>Create Password &amp; Enter Portal</span>
+                        </button>
+
+                        <div class="text-center">
+                            <button type="button" class="switch-user-btn text-xs text-slate-400 hover:text-indigo-300 font-medium underline cursor-pointer">
+                                Switch User
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- STEP 2B: RETURNING LOGIN -->
+                    <form id="loginPasswordForm" class="hidden space-y-5" novalidate>
+                        <div class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center" id="loginAvatar">
+                                    S
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-400">Signing in as</p>
+                                    <p class="text-sm font-bold text-white" id="loginDevName">Stasco</p>
+                                </div>
+                            </div>
+                            <button type="button" class="switch-user-btn text-xs text-indigo-400 hover:text-indigo-300 font-semibold cursor-pointer">
+                                Switch User
+                            </button>
+                        </div>
+
+                        <div>
+                            <label for="loginPasswordInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+                                Enter Password
+                            </label>
+                            <div class="relative">
+                                <input type="password" id="loginPasswordInput" autocomplete="current-password" required
+                                    placeholder="Enter your password"
+                                    class="w-full pl-4 pr-11 py-3 rounded-xl bg-slate-950/80 border border-slate-700 text-white placeholder-slate-500 text-sm focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 outline-none transition">
+                                <button type="button" data-toggle-pw="loginPasswordInput"
+                                    class="pw-toggle-btn absolute inset-y-0 right-0 px-3.5 text-slate-400 hover:text-slate-200 flex items-center cursor-pointer"
+                                    title="Show/Hide Password">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Login Error -->
+                        <div id="loginError" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/40 p-3 flex items-start gap-2 text-rose-300 text-xs">
+                            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5 text-rose-400"></i>
+                            <span id="loginErrorText">Incorrect password. Please try again.</span>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="log-in" class="w-4 h-4"></i>
+                            <span>Sign In to Developer Portal</span>
+                        </button>
+                    </form>
+
+                </div>
+
+                <!-- Card Footer -->
+                <div class="px-6 py-4 bg-slate-950/60 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-500">
+                    <a href="index.html" class="inline-flex items-center gap-1.5 text-slate-400 hover:text-white transition">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        <span>Back to Application Site</span>
+                    </a>
+                    <span class="font-mono text-[11px] text-slate-500">SHA-256 Protected</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: DEVELOPER DASHBOARD (SHOWN ONLY AFTER AUTHENTICATION)         -->
+    <!-- ===================================================================== -->
+    <section id="dashboardSection" class="hidden flex-1 flex flex-col bg-slate-50 min-h-screen">
+
+        <!-- Top Navbar -->
+        <nav class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <!-- Brand & Portal Title -->
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-sm">
+                        <i data-lucide="terminal" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">Developer Portal</h1>
+                        <p class="text-[11px] text-slate-400">Career Application Database &amp; Analytics</p>
+                    </div>
+                </div>
+
+                <!-- Right Controls -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <!-- Logged-in Developer Badge -->
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>Dev: <strong id="navDevName" class="text-white">Stasco</strong></span>
+                    </div>
+
+                    <!-- Change Password Button -->
+                    <button type="button" id="openChangePwBtn"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5 text-indigo-400"></i>
+                        <span class="hidden sm:inline">Change Password</span>
+                    </button>
+
+                    <!-- Back to Application Site -->
+                    <a href="index.html"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5 text-sky-400"></i>
+                        <span class="hidden md:inline">Back to Application Site</span>
+                    </a>
+
+                    <!-- Logout Button -->
+                    <button type="button" id="logoutBtn"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 hover:text-rose-200 text-xs font-semibold border border-rose-500/30 transition cursor-pointer">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Dashboard Content -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+            <!-- Top Action Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Applicant Submissions</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Manage, filter, and export categorized job applications from <code class="text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded font-mono text-xs">career_portal_records_v1</code></p>
+                </div>
+
+                <!-- Utility Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="refreshDataBtn"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold shadow-sm transition cursor-pointer">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-slate-500"></i>
+                        <span>Refresh Data</span>
+                    </button>
+
+                    <button type="button" id="loadSampleBtn"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition cursor-pointer">
+                        <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>
+                        <span>Load Sample Test Records</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                <!-- Total Applicants -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Applicants</span>
+                        <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+                            <i data-lucide="users" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <p id="kpiTotal" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</p>
+                </div>
+
+                <!-- Skilled -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Skilled</span>
+                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i data-lucide="award" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <p id="kpiSkilled" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0</p>
+                </div>
+
+                <!-- Semi-Skilled -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Semi-Skilled</span>
+                        <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+                            <i data-lucide="wrench" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <p id="kpiSemiSkilled" class="text-2xl sm:text-3xl font-extrabold text-sky-700">0</p>
+                </div>
+
+                <!-- Non-Skilled -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Non-Skilled</span>
+                        <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i data-lucide="hard-hat" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <p id="kpiNonSkilled" class="text-2xl sm:text-3xl font-extrabold text-amber-700">0</p>
+                </div>
+
+                <!-- Total Fees (GHS) -->
+                <div class="col-span-2 lg:col-span-1 bg-gradient-to-br from-slate-900 to-indigo-950 rounded-2xl p-4 sm:p-5 border border-slate-800 shadow-sm text-white">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-indigo-200 uppercase tracking-wider">Total Fees</span>
+                        <div class="w-8 h-8 rounded-lg bg-white/10 text-emerald-400 flex items-center justify-center">
+                            <i data-lucide="banknote" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <p id="kpiFees" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">GHS 0</p>
+                </div>
+            </div>
+
+            <!-- Filter Tabs, Search & Export Toolbar -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 space-y-4">
+                    <!-- Row 1: Category Filter Tabs + Export Buttons -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <!-- Category Filter Tabs -->
+                        <div class="flex flex-wrap items-center gap-2" role="tablist">
+                            <button type="button" data-filter="all"
+                                class="cat-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-2 cursor-pointer">
+                                <span>All Applicants</span>
+                                <span id="tabCountAll" class="px-1.5 py-0.5 rounded-md bg-white/20 text-[11px]">0</span>
+                            </button>
+
+                            <button type="button" data-filter="skilled"
+                                class="cat-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2 cursor-pointer">
+                                <span>Skilled</span>
+                                <span id="tabCountSkilled" class="px-1.5 py-0.5 rounded-md bg-white text-slate-700 text-[11px]">0</span>
+                            </button>
+
+                            <button type="button" data-filter="semi-skilled"
+                                class="cat-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2 cursor-pointer">
+                                <span>Semi-Skilled</span>
+                                <span id="tabCountSemiSkilled" class="px-1.5 py-0.5 rounded-md bg-white text-slate-700 text-[11px]">0</span>
+                            </button>
+
+                            <button type="button" data-filter="non-skilled"
+                                class="cat-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2 cursor-pointer">
+                                <span>Non-Skilled</span>
+                                <span id="tabCountNonSkilled" class="px-1.5 py-0.5 rounded-md bg-white text-slate-700 text-[11px]">0</span>
+                            </button>
+                        </div>
+
+                        <!-- Export Buttons -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="exportCsvBtn"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                                <span>Export Filtered CSV</span>
+                            </button>
+                            <button type="button" id="exportJsonBtn"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                                <i data-lucide="braces" class="w-3.5 h-3.5"></i>
+                                <span>Export Segregated JSON</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Search Bar -->
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </div>
+                        <input type="text" id="searchInput"
+                            placeholder="Search by Full Name, Role, Phone, Email, or Payment Reference..."
+                            class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition">
+                        <button type="button" id="clearSearchBtn" class="hidden absolute inset-y-0 right-0 pr-3.5 text-slate-400 hover:text-slate-600 flex items-center cursor-pointer">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Responsive Applicant Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+                                <th class="py-3.5 px-4">Applicant &amp; Contact</th>
+                                <th class="py-3.5 px-4">Category &amp; Role</th>
+                                <th class="py-3.5 px-4">Qualification &amp; Exp</th>
+                                <th class="py-3.5 px-4">CV File</th>
+                                <th class="py-3.5 px-4">Payment Ref &amp; Fee</th>
+                                <th class="py-3.5 px-4">Date</th>
+                                <th class="py-3.5 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTableBody" class="divide-y divide-slate-200 bg-white">
+                            <!-- Dynamically populated -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden py-16 px-4 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-3">
+                        <i data-lucide="inbox" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800">No applicant records found</h3>
+                    <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                        There are no matching submissions in this view. Click <strong>Load Sample Test Records</strong> above to preview the dashboard with sample data.
+                    </p>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Dashboard Footer -->
+        <footer class="border-t border-slate-200 bg-white mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <p>&copy; <span id="currentYear"></span> Career Application System &mdash; Developer Portal</p>
+                <p>Authorized Access Only (Stasco &amp; Tito)</p>
+            </div>
+        </footer>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: VIEW APPLICANT DETAILS                                         -->
+    <!-- ===================================================================== -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="file-user" class="w-5 h-5 text-indigo-400"></i>
+                    <h3 class="font-bold text-base">Applicant Details</h3>
+                </div>
+                <button type="button" onclick="closeDetailModal()" class="text-slate-400 hover:text-white p-1 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="detailModalBody" class="p-6 overflow-y-auto space-y-4 text-sm">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="bg-slate-50 border-t border-slate-200 px-6 py-3.5 flex justify-end">
+                <button type="button" onclick="closeDetailModal()"
+                    class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: DELETE CONFIRMATION (Replaces confirm())                       -->
+    <!-- ===================================================================== -->
+    <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="p-6 text-center space-y-3">
+                <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center">
+                    <i data-lucide="trash-2" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Delete Applicant Record?</h3>
+                <p id="deleteModalText" class="text-xs sm:text-sm text-slate-600">
+                    Are you sure you want to permanently remove this record? This action cannot be undone.
+                </p>
+            </div>
+            <div class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex items-center justify-end gap-2.5">
+                <button type="button" onclick="closeDeleteModal()"
+                    class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition cursor-pointer">
+                    Cancel
+                </button>
+                <button type="button" id="confirmDeleteBtn"
+                    class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition cursor-pointer">
+                    Yes, Delete Record
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: CHANGE PASSWORD                                                -->
+    <!-- ===================================================================== -->
+    <div id="changePwModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="key-round" class="w-5 h-5 text-indigo-400"></i>
+                    <h3 class="font-bold text-base">Change Password</h3>
+                </div>
+                <button type="button" onclick="closeChangePwModal()" class="text-slate-400 hover:text-white p-1 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="changePwForm" class="p-6 space-y-4" novalidate>
+                <div>
+                    <label for="currentPwInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password</label>
+                    <input type="password" id="currentPwInput" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label for="newPwInput" class="block text-xs font-semibold text-slate-700 mb-1.5">New Password (min 6 chars)</label>
+                    <input type="password" id="newPwInput" required minlength="6"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label for="confirmNewPwInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Confirm New Password</label>
+                    <input type="password" id="confirmNewPwInput" required minlength="6"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none">
+                </div>
+
+                <div id="changePwError" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 font-medium"></div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeChangePwModal()"
+                        class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer">
+                        Update Password
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * CONSTANTS & STORAGE KEYS
+         * ============================================================================
+         */
+        const AUTH_STORAGE_KEY = 'career_portal_dev_auth_v1';
+        const RECORDS_STORAGE_KEY = 'career_portal_records_v1';
+        const SESSION_STORAGE_KEY = 'career_portal_dev_session_v1';
+
+        // Strict two-user whitelist (case-insensitive map -> normalized display name)
+        const AUTHORIZED_DEVS = {
+            'stasco': 'Stasco',
+            'tito': 'Tito'
+        };
+
+        const CATEGORY_LABELS = {
+            'skilled': 'Skilled',
+            'semi-skilled': 'Semi-Skilled',
+            'non-skilled': 'Non-Skilled'
+        };
+
+        // Application State
+        let pendingUsername = null;
+        let currentDeveloper = null;
+        let activeFilter = 'all';
+        let searchQuery = '';
+        let pendingDeleteTarget = null; // { id, category }
+        let toastTimeout = null;
+
+        // DOM Elements
+        const authSection = document.getElementById('authSection');
+        const dashboardSection = document.getElementById('dashboardSection');
+
+        const usernameForm = document.getElementById('usernameForm');
+        const usernameInput = document.getElementById('usernameInput');
+        const usernameError = document.getElementById('usernameError');
+
+        const setupPasswordForm = document.getElementById('setupPasswordForm');
+        const setupDevName = document.getElementById('setupDevName');
+        const setupNewPassword = document.getElementById('setupNewPassword');
+        const setupConfirmPassword = document.getElementById('setupConfirmPassword');
+        const setupError = document.getElementById('setupError');
+        const setupErrorText = document.getElementById('setupErrorText');
+
+        const loginPasswordForm = document.getElementById('loginPasswordForm');
+        const loginDevName = document.getElementById('loginDevName');
+        const loginAvatar = document.getElementById('loginAvatar');
+        const loginPasswordInput = document.getElementById('loginPasswordInput');
+        const loginError = document.getElementById('loginError');
+        const loginErrorText = document.getElementById('loginErrorText');
+
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+        /**
+         * ============================================================================
+         * CRYPTOGRAPHY: SHA-256 HASHING (Web Crypto API)
+         * ============================================================================
+         */
+        async function hashPasswordSHA256(password) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(password);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        /**
+         * ============================================================================
+         * STORAGE HELPERS
+         * ============================================================================
+         */
+        function getAuthStore() {
+            try {
+                const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (err) {
+                console.error('Failed to read auth store:', err);
+                return {};
+            }
+        }
+
+        function saveAuthStore(store) {
+            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(store));
+        }
+
+        function getRecordsStore() {
+            try {
+                const raw = localStorage.getItem(RECORDS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        'skilled': Array.isArray(parsed['skilled']) ? parsed['skilled'] : [],
+                        'semi-skilled': Array.isArray(parsed['semi-skilled']) ? parsed['semi-skilled'] : [],
+                        'non-skilled': Array.isArray(parsed['non-skilled']) ? parsed['non-skilled'] : []
+                    };
+                }
+            } catch (err) {
+                console.error('Failed to read records store:', err);
+            }
+            return { 'skilled': [], 'semi-skilled': [], 'non-skilled': [] };
+        }
+
+        function saveRecordsStore(store) {
+            localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(store));
+        }
+
+        /**
+         * ============================================================================
+         * AUTHENTICATION FLOW (STASCO & TITO ONLY)
+         * ============================================================================
+         */
+        function resetAuthToStep1() {
+            pendingUsername = null;
+            usernameForm.classList.remove('hidden');
+            setupPasswordForm.classList.add('hidden');
+            loginPasswordForm.classList.add('hidden');
+            usernameError.classList.add('hidden');
+            setupError.classList.add('hidden');
+            loginError.classList.add('hidden');
+            usernameInput.value = '';
+            setupNewPassword.value = '';
+            setupConfirmPassword.value = '';
+            loginPasswordInput.value = '';
+            usernameInput.focus();
+        }
+
+        // Step 1: Verify Username
+        usernameForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            usernameError.classList.add('hidden');
+
+            const rawInput = usernameInput.value.trim().toLowerCase();
+            const normalizedUser = AUTHORIZED_DEVS[rawInput];
+
+            if (!normalizedUser) {
+                usernameError.classList.remove('hidden');
+                return;
+            }
+
+            pendingUsername = normalizedUser;
+            const authStore = getAuthStore();
+
+            usernameForm.classList.add('hidden');
+
+            if (!authStore[normalizedUser]) {
+                // Step 2A: First-Time Password Creation
+                setupDevName.textContent = normalizedUser;
+                setupPasswordForm.classList.remove('hidden');
+                setupNewPassword.focus();
+            } else {
+                // Step 2B: Returning Login
+                loginDevName.textContent = normalizedUser;
+                loginAvatar.textContent = normalizedUser.charAt(0).toUpperCase();
+                loginPasswordForm.classList.remove('hidden');
+                loginPasswordInput.focus();
+            }
+        });
+
+        // Step 2A: Create First-Time Password
+        setupPasswordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            setupError.classList.add('hidden');
+
+            const pw = setupNewPassword.value;
+            const confirmPw = setupConfirmPassword.value;
+
+            if (pw.length < 6) {
+                setupErrorText.textContent = 'Password must be at least 6 characters long.';
+                setupError.classList.remove('hidden');
+                return;
+            }
+
+            if (pw !== confirmPw) {
+                setupErrorText.textContent = 'Passwords do not match. Please re-enter.';
+                setupError.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const hashed = await hashPasswordSHA256(pw);
+                const authStore = getAuthStore();
+                authStore[pendingUsername] = hashed;
+                saveAuthStore(authStore);
+
+                enterDashboard(pendingUsername);
+                showToast('Password Created', `Welcome to the Developer Portal, ${pendingUsername}!`, 'success');
+            } catch (err) {
+                console.error(err);
+                setupErrorText.textContent = 'Could not hash password. Ensure your browser supports Web Crypto API.';
+                setupError.classList.remove('hidden');
+            }
+        });
+
+        // Step 2B: Verify Returning Login Password
+        loginPasswordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginError.classList.add('hidden');
+
+            const pw = loginPasswordInput.value;
+            if (!pw) {
+                loginErrorText.textContent = 'Please enter your password.';
+                loginError.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const hashed = await hashPasswordSHA256(pw);
+                const authStore = getAuthStore();
+
+                if (authStore[pendingUsername] === hashed) {
+                    enterDashboard(pendingUsername);
+                    showToast('Signed In', `Welcome back, ${pendingUsername}.`, 'success');
+                } else {
+                    loginErrorText.textContent = 'Incorrect password. Please try again.';
+                    loginError.classList.remove('hidden');
+                    loginPasswordInput.value = '';
+                    loginPasswordInput.focus();
+                }
+            } catch (err) {
+                console.error(err);
+                loginErrorText.textContent = 'Authentication error occurred.';
+                loginError.classList.remove('hidden');
+            }
+        });
+
+        // Switch User Buttons
+        document.querySelectorAll('.switch-user-btn').forEach((btn) => {
+            btn.addEventListener('click', resetAuthToStep1);
+        });
+
+        // Show / Hide Password Toggles
+        document.querySelectorAll('.pw-toggle-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.dataset.togglePw;
+                const input = document.getElementById(targetId);
+                if (!input) return;
+                const isPassword = input.type === 'password';
+                input.type = isPassword ? 'text' : 'password';
+                btn.innerHTML = isPassword
+                    ? '<i data-lucide="eye-off" class="w-4 h-4"></i>'
+                    : '<i data-lucide="eye" class="w-4 h-4"></i>';
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            });
+        });
+
+        // Enter Dashboard & Persist Session
+        function enterDashboard(devName) {
+            currentDeveloper = devName;
+            sessionStorage.setItem(SESSION_STORAGE_KEY, devName);
+            document.getElementById('navDevName').textContent = devName;
+
+            authSection.classList.add('hidden');
+            dashboardSection.classList.remove('hidden');
+            renderDashboard();
+        }
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            sessionStorage.removeItem(SESSION_STORAGE_KEY);
+            currentDeveloper = null;
+            dashboardSection.classList.add('hidden');
+            authSection.classList.remove('hidden');
+            resetAuthToStep1();
+            showToast('Logged Out', 'You have been securely signed out.', 'info');
+        });
+
+        /**
+         * ============================================================================
+         * CHANGE PASSWORD MODAL LOGIC
+         * ============================================================================
+         */
+        const changePwModal = document.getElementById('changePwModal');
+        const changePwForm = document.getElementById('changePwForm');
+        const changePwError = document.getElementById('changePwError');
+
+        document.getElementById('openChangePwBtn').addEventListener('click', () => {
+            changePwForm.reset();
+            changePwError.classList.add('hidden');
+            changePwModal.classList.remove('hidden');
+        });
+
+        function closeChangePwModal() {
+            changePwModal.classList.add('hidden');
+        }
+
+        changePwForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            changePwError.classList.add('hidden');
+
+            const currentPw = document.getElementById('currentPwInput').value;
+            const newPw = document.getElementById('newPwInput').value;
+            const confirmNewPw = document.getElementById('confirmNewPwInput').value;
+
+            const authStore = getAuthStore();
+            const currentHash = await hashPasswordSHA256(currentPw);
+
+            if (authStore[currentDeveloper] !== currentHash) {
+                changePwError.textContent = 'Current password is incorrect.';
+                changePwError.classList.remove('hidden');
+                return;
+            }
+
+            if (newPw.length < 6) {
+                changePwError.textContent = 'New password must be at least 6 characters.';
+                changePwError.classList.remove('hidden');
+                return;
+            }
+
+            if (newPw !== confirmNewPw) {
+                changePwError.textContent = 'New passwords do not match.';
+                changePwError.classList.remove('hidden');
+                return;
+            }
+
+            authStore[currentDeveloper] = await hashPasswordSHA256(newPw);
+            saveAuthStore(authStore);
+            closeChangePwModal();
+            showToast('Password Updated', 'Your developer password has been changed successfully.', 'success');
+        });
+
+        /**
+         * ============================================================================
+         * DASHBOARD RENDERING, FILTERING & SEARCH
+         * ============================================================================
+         */
+        function getFilteredRecords() {
+            const store = getRecordsStore();
+            let list = [];
+
+            if (activeFilter === 'all') {
+                list = [
+                    ...store['skilled'],
+                    ...store['semi-skilled'],
+                    ...store['non-skilled']
+                ];
+            } else {
+                list = store[activeFilter] || [];
+            }
+
+            // Sort newest first by submittedAt
+            list.sort((a, b) => new Date(b.submittedAt || 0) - new Date(a.submittedAt || 0));
+
+            // Apply Search Query
+            const q = searchQuery.trim().toLowerCase();
+            if (q) {
+                list = list.filter((r) => {
+                    const haystack = [
+                        r.fullName,
+                        r.role,
+                        r.phone,
+                        r.email,
+                        r.paymentRef
+                    ].join(' ').toLowerCase();
+                    return haystack.includes(q);
+                });
+            }
+
+            return list;
+        }
+
+        function renderDashboard() {
+            const store = getRecordsStore();
+            const cSkilled = store['skilled'].length;
+            const cSemi = store['semi-skilled'].length;
+            const cNon = store['non-skilled'].length;
+            const cTotal = cSkilled + cSemi + cNon;
+
+            // Compute Total Fees
+            const allRecords = [...store['skilled'], ...store['semi-skilled'], ...store['non-skilled']];
+            const totalFees = allRecords.reduce((sum, r) => sum + (Number(r.amountPaid) || 0), 0);
+
+            // Update KPIs
+            document.getElementById('kpiTotal').textContent = cTotal;
+            document.getElementById('kpiSkilled').textContent = cSkilled;
+            document.getElementById('kpiSemiSkilled').textContent = cSemi;
+            document.getElementById('kpiNonSkilled').textContent = cNon;
+            document.getElementById('kpiFees').textContent = `GHS ${totalFees.toLocaleString()}`;
+
+            // Update Tab Count Badges
+            document.getElementById('tabCountAll').textContent = cTotal;
+            document.getElementById('tabCountSkilled').textContent = cSkilled;
+            document.getElementById('tabCountSemiSkilled').textContent = cSemi;
+            document.getElementById('tabCountNonSkilled').textContent = cNon;
+
+            // Update Active Tab Styles
+            document.querySelectorAll('.cat-tab-btn').forEach((btn) => {
+                const isSelected = btn.dataset.filter === activeFilter;
+                const badge = btn.querySelector('span:last-child');
+                if (isSelected) {
+                    btn.className = 'cat-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-2 cursor-pointer';
+                    if (badge) badge.className = 'px-1.5 py-0.5 rounded-md bg-white/20 text-white text-[11px]';
+                } else {
+                    btn.className = 'cat-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2 cursor-pointer';
+                    if (badge) badge.className = 'px-1.5 py-0.5 rounded-md bg-white text-slate-700 text-[11px]';
+                }
+            });
+
+            // Render Table Rows
+            const filtered = getFilteredRecords();
+            const tbody = document.getElementById('recordsTableBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            const categoryBadges = {
+                'skilled': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                'semi-skilled': 'bg-sky-100 text-sky-800 border-sky-200',
+                'non-skilled': 'bg-amber-100 text-amber-800 border-amber-200'
+            };
+
+            tbody.innerHTML = filtered.map((r) => {
+                const catClass = categoryBadges[r.category] || 'bg-slate-100 text-slate-700 border-slate-200';
+                const catLabel = CATEGORY_LABELS[r.category] || r.category;
+                const formattedDate = formatDate(r.submittedAt);
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition">
+                        <td class="py-3.5 px-4">
+                            <div class="font-bold text-slate-900">${escapeHtml(r.fullName)}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.email)}</div>
+                            <div class="text-xs text-slate-500">${escapeHtml(r.phone)}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border ${catClass}">
+                                ${escapeHtml(catLabel)}
+                            </span>
+                            <div class="font-semibold text-slate-800 mt-1">${escapeHtml(r.role)}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="font-medium text-slate-800">${escapeHtml(r.qualification)}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.experience)} yr(s) exp &bull; ${escapeHtml(r.gender)}, ${escapeHtml(r.age)}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="inline-flex items-center gap-1 text-xs text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg max-w-[160px] truncate" title="${escapeHtml(r.cvFileName)}">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i>
+                                <span class="truncate">${escapeHtml(r.cvFileName || 'Not attached')}</span>
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <div class="font-mono text-xs font-bold text-slate-800">${escapeHtml(r.paymentRef)}</div>
+                            <div class="flex items-center gap-1.5 mt-1">
+                                <span class="text-xs font-bold text-emerald-700">${escapeHtml(r.currency || 'GHS')} ${escapeHtml(r.amountPaid ?? 101)}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">${escapeHtml(r.paymentStatus || 'PAID')}</span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">
+                            ${escapeHtml(formattedDate)}
+                        </td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button type="button" onclick="openDetailModal('${escapeAttr(r.id)}', '${escapeAttr(r.category)}')"
+                                    class="p-2 rounded-lg text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-200 transition cursor-pointer"
+                                    title="View Details">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="openDeleteModal('${escapeAttr(r.id)}', '${escapeAttr(r.category)}', '${escapeAttr(r.fullName)}')"
+                                    class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition cursor-pointer"
+                                    title="Delete Record">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        // Category Tab Clicks
+        document.querySelectorAll('.cat-tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                activeFilter = btn.dataset.filter;
+                renderDashboard();
+            });
+        });
+
+        // Search Input
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', !searchQuery);
+            renderDashboard();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearchBtn.classList.add('hidden');
+            renderDashboard();
+        });
+
+        // Refresh Data Button
+        document.getElementById('refreshDataBtn').addEventListener('click', () => {
+            renderDashboard();
+            showToast('Data Refreshed', 'Loaded latest applicant records from local storage.', 'info');
+        });
+
+        /**
+         * ============================================================================
+         * VIEW DETAILS & DELETE RECORD MODALS
+         * ============================================================================
+         */
+        function openDetailModal(id, category) {
+            const store = getRecordsStore();
+            const record = (store[category] || []).find((r) => String(r.id) === String(id));
+            if (!record) return;
+
+            const body = document.getElementById('detailModalBody');
+            body.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Full Name</span>
+                        <span class="font-bold text-slate-900 mt-0.5 block">${escapeHtml(record.fullName)}</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Skill Category</span>
+                        <span class="font-bold text-indigo-700 mt-0.5 block">${escapeHtml(CATEGORY_LABELS[record.category] || record.category)}</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 sm:col-span-2">
+                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Applied Role / Position</span>
+                        <span class="font-bold text-slate-900 mt-0.5 block">${escapeHtml(record.role)}</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Email Address</span>
+                        <span class="font-medium text-slate-800 mt-0.5 block break-all">${escapeHtml(record.email)}</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Phone Number</span>
+                        <span class="font-medium text-slate-800 mt-0.5 block">${escapeHtml(record.phone)}</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Gender &amp; Age</span>
+                        <span class="font-medium text-slate-800 mt-0.5 block">${escapeHtml(record.gender)}, ${escapeHtml(record.age)} years</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Qualification &amp; Experience</span>
+                        <span class="font-medium text-slate-800 mt-0.5 block">${escapeHtml(record.qualification)} (${escapeHtml(record.experience)} yrs)</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 sm:col-span-2">
+                        <span class="text-[11px] uppercase font-bold text-slate-400 block">CV Attachment</span>
+                        <span class="font-medium text-slate-800 mt-0.5 block">${escapeHtml(record.cvFileName || 'Not attached')}</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <span class="text-[11px] uppercase font-bold text-emerald-700 block">Payment Reference</span>
+                        <span class="font-mono font-bold text-emerald-900 mt-0.5 block">${escapeHtml(record.paymentRef)}</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <span class="text-[11px] uppercase font-bold text-emerald-700 block">Fee &amp; Status</span>
+                        <span class="font-bold text-emerald-900 mt-0.5 block">${escapeHtml(record.currency || 'GHS')} ${escapeHtml(record.amountPaid ?? 101)} &bull; ${escapeHtml(record.paymentStatus || 'PAID')}</span>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-400 text-right">Record ID: ${escapeHtml(record.id)} &bull; Submitted: ${escapeHtml(formatDate(record.submittedAt))}</p>
+            `;
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+
+        function openDeleteModal(id, category, fullName) {
+            pendingDeleteTarget = { id, category };
+            document.getElementById('deleteModalText').textContent =
+                `Are you sure you want to permanently delete the application for "${fullName}"? This action cannot be undone.`;
+            document.getElementById('deleteModal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteTarget = null;
+            document.getElementById('deleteModal').classList.add('hidden');
+        }
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+            if (!pendingDeleteTarget) return;
+            const { id, category } = pendingDeleteTarget;
+            const store = getRecordsStore();
+            if (Array.isArray(store[category])) {
+                store[category] = store[category].filter((r) => String(r.id) !== String(id));
+                saveRecordsStore(store);
+            }
+            closeDeleteModal();
+            renderDashboard();
+            showToast('Record Deleted', 'The applicant record has been removed.', 'info');
+        });
+
+        /**
+         * ============================================================================
+         * EXPORT CSV & SEGREGATED JSON
+         * ============================================================================
+         */
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+            const records = getFilteredRecords();
+            if (records.length === 0) {
+                showToast('Nothing to Export', 'There are no records in the current view.', 'info');
+                return;
+            }
+
+            const headers = [
+                'ID', 'Submitted At', 'Category', 'Role', 'Full Name', 'Email', 'Phone',
+                'Gender', 'Age', 'Qualification', 'Experience (Yrs)', 'CV File',
+                'Amount Paid', 'Currency', 'Payment Ref', 'Payment Status'
+            ];
+
+            const rows = [headers.join(',')];
+            records.forEach((r) => {
+                const line = [
+                    r.id, r.submittedAt, CATEGORY_LABELS[r.category] || r.category, r.role,
+                    r.fullName, r.email, r.phone, r.gender, r.age, r.qualification,
+                    r.experience, r.cvFileName, r.amountPaid, r.currency, r.paymentRef, r.paymentStatus
+                ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`);
+                rows.push(line.join(','));
+            });
+
+            // Add UTF-8 BOM for Excel compatibility
+            const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            triggerDownload(blob, `applicants_${activeFilter}_${Date.now()}.csv`);
+            showToast('CSV Exported', `Downloaded ${records.length} record(s) for "${activeFilter}".`, 'success');
+        });
+
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+            const store = getRecordsStore();
+            const total = store['skilled'].length + store['semi-skilled'].length + store['non-skilled'].length;
+            if (total === 0) {
+                showToast('Nothing to Export', 'No applicant records are saved yet.', 'info');
+                return;
+            }
+
+            const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+            triggerDownload(blob, `career_portal_segregated_${Date.now()}.json`);
+            showToast('JSON Exported', 'Downloaded full segregated applicant database.', 'success');
+        });
+
+        function triggerDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        /**
+         * ============================================================================
+         * LOAD SAMPLE TEST RECORDS
+         * ============================================================================
+         */
+        document.getElementById('loadSampleBtn').addEventListener('click', () => {
+            const store = getRecordsStore();
+            const now = Date.now();
+
+            const samples = [
+                {
+                    id: 'REC-' + (now + 1),
+                    submittedAt: new Date(now - 3600 * 1000 * 2).toISOString(),
+                    category: 'skilled',
+                    role: 'Software Developer / Engineer',
+                    fullName: 'Kwame Boateng',
+                    email: 'kwame.boateng@example.com',
+                    phone: '024 551 2098',
+                    gender: 'Male',
+                    age: 29,
+                    qualification: "Bachelor's Degree",
+                    experience: 5,
+                    cvFileName: 'Kwame_Boateng_CV.pdf',
+                    amountPaid: 101,
+                    currency: 'GHS',
+                    paymentRef: 'PSK-FORM-892411',
+                    paymentStatus: 'PAID'
+                },
+                {
+                    id: 'REC-' + (now + 2),
+                    submittedAt: new Date(now - 3600 * 1000 * 5).toISOString(),
+                    category: 'semi-skilled',
+                    role: 'Customer Service Representative',
+                    fullName: 'Abena Mensah',
+                    email: 'abena.mensah@example.com',
+                    phone: '055 812 3409',
+                    gender: 'Female',
+                    age: 25,
+                    qualification: 'Diploma / HND',
+                    experience: 3,
+                    cvFileName: 'Abena_Mensah_Resume.docx',
+                    amountPaid: 101,
+                    currency: 'GHS',
+                    paymentRef: 'PSK-FORM-774102',
+                    paymentStatus: 'PAID'
+                },
+                {
+                    id: 'REC-' + (now + 3),
+                    submittedAt: new Date(now - 3600 * 1000 * 9).toISOString(),
+                    category: 'non-skilled',
+                    role: 'Warehouse Loader / Offloader',
+                    fullName: 'Yaw Osei',
+                    email: 'yaw.osei@example.com',
+                    phone: '020 994 1120',
+                    gender: 'Male',
+                    age: 23,
+                    qualification: 'BECE / WASSCE',
+                    experience: 1,
+                    cvFileName: 'Not attached',
+                    amountPaid: 101,
+                    currency: 'GHS',
+                    paymentRef: 'PSK-FORM-661980',
+                    paymentStatus: 'PAID'
+                }
+            ];
+
+            samples.forEach((s) => {
+                store[s.category].unshift(s);
+            });
+
+            saveRecordsStore(store);
+            renderDashboard();
+            showToast('Sample Records Loaded', 'Added 3 test applicants (Skilled, Semi-Skilled, Non-Skilled).', 'success');
+        });
+
+        /**
+         * ============================================================================
+         * UTILITIES & INITIALIZATION
+         * ============================================================================
+         */
+        function formatDate(isoString) {
+            if (!isoString) return '-';
+            const d = new Date(isoString);
+            if (isNaN(d.getTime())) return isoString;
+            return d.toLocaleString('en-GH', { dateStyle: 'medium', timeStyle: 'short' });
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(str) {
+            return String(str ?? '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        function showToast(title, message, type = 'info') {
+            const banner = document.getElementById('toastBanner');
+            const iconEl = document.getElementById('toastIcon');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+
+            const iconMap = {
+                success: '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>',
+                error: '<i data-lucide="alert-circle" class="w-5 h-5 text-rose-600"></i>',
+                info: '<i data-lucide="info" class="w-5 h-5 text-indigo-600"></i>'
+            };
+            iconEl.innerHTML = iconMap[type] || iconMap.info;
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+
+            banner.classList.remove('translate-y-[-150%]', 'opacity-0');
+            banner.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(hideToast, 4500);
+        }
+
+        function hideToast() {
+            const banner = document.getElementById('toastBanner');
+            banner.classList.remove('translate-y-0', 'opacity-100');
+            banner.classList.add('translate-y-[-150%]', 'opacity-0');
+        }
+
+        // Boot Application
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+        const existingSession = sessionStorage.getItem(SESSION_STORAGE_KEY);
+        if (existingSession && Object.values(AUTHORIZED_DEVS).includes(existingSession)) {
+            enterDashboard(existingSession);
+        } else {
+            resetAuthToStep1();
+        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    </script>
+</body>
+</html>
