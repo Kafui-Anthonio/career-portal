@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CareerConnect — Developer Portal</title>
+    <title>developer.html - CareerConnect Developer Portal</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons -->
@@ -253,7 +253,10 @@
                         <i data-lucide="terminal" class="w-5 h-5 text-white"></i>
                     </div>
                     <div>
-                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">CareerConnect &mdash; Developer Portal</h1>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">CareerConnect &mdash; Developer Portal</h1>
+                            <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-400">developer.html</span>
+                        </div>
                         <div class="flex items-center gap-1.5 mt-0.5 text-[11px] font-semibold">
                             <span class="cloud-status-dot w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                             <span class="cloud-status-text text-amber-300">Connecting...</span>
@@ -313,10 +316,15 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Live Applicant Submissions</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Real-time feed synced directly from Firebase <code class="text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded font-mono text-xs">applications/</code> across all devices.</p>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Automatic Junior (GHS 150) &amp; Senior (GHS 250) classification synced from Firebase <code class="text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded font-mono text-xs">applications/</code>.</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="refreshFeedBtn"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition cursor-pointer">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Refresh</span>
+                    </button>
                     <button type="button" id="loadSampleBtn"
                         class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition cursor-pointer">
                         <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>
@@ -325,92 +333,79 @@
                 </div>
             </div>
 
-            <!-- KPI Summary Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-                <!-- Total Applicants -->
-                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+            <!-- 4 KPI Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- 1. Total Applications -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Applicants</span>
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Applications</span>
                         <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
                             <i data-lucide="users" class="w-4 h-4"></i>
                         </div>
                     </div>
                     <p id="kpiTotal" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</p>
+                    <p class="text-xs text-slate-500 mt-1">All verified cloud entries</p>
                 </div>
 
-                <!-- Skilled -->
-                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+                <!-- 2. Junior Positions (GHS 150) -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Skilled</span>
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Junior Positions (GHS 150)</span>
                         <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i data-lucide="user-check" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <p id="kpiJuniorCount" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0</p>
+                    <p id="kpiJuniorSubtotal" class="text-xs font-semibold text-emerald-600 mt-1">Subtotal: GHS 0.00</p>
+                </div>
+
+                <!-- 3. Senior Positions (GHS 250) -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Senior Positions (GHS 250)</span>
+                        <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
                             <i data-lucide="award" class="w-4 h-4"></i>
                         </div>
                     </div>
-                    <p id="kpiSkilled" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0</p>
+                    <p id="kpiSeniorCount" class="text-2xl sm:text-3xl font-extrabold text-purple-700">0</p>
+                    <p id="kpiSeniorSubtotal" class="text-xs font-semibold text-purple-600 mt-1">Subtotal: GHS 0.00</p>
                 </div>
 
-                <!-- Semi-Skilled -->
-                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+                <!-- 4. Total Collected Fees (GHS) -->
+                <div class="bg-gradient-to-br from-slate-900 to-indigo-950 rounded-2xl p-5 border border-slate-800 shadow-sm text-white">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Semi-Skilled</span>
-                        <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
-                            <i data-lucide="wrench" class="w-4 h-4"></i>
-                        </div>
-                    </div>
-                    <p id="kpiSemiSkilled" class="text-2xl sm:text-3xl font-extrabold text-sky-700">0</p>
-                </div>
-
-                <!-- Non-Skilled -->
-                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Non-Skilled</span>
-                        <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                            <i data-lucide="hard-hat" class="w-4 h-4"></i>
-                        </div>
-                    </div>
-                    <p id="kpiNonSkilled" class="text-2xl sm:text-3xl font-extrabold text-amber-700">0</p>
-                </div>
-
-                <!-- Total Fees Collected -->
-                <div class="col-span-2 lg:col-span-1 bg-gradient-to-br from-slate-900 to-indigo-950 rounded-2xl p-4 sm:p-5 border border-slate-800 shadow-sm text-white">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold text-indigo-200 uppercase tracking-wider">Fees Collected</span>
+                        <span class="text-xs font-semibold text-indigo-200 uppercase tracking-wider">Total Collected Fees</span>
                         <div class="w-8 h-8 rounded-lg bg-white/10 text-emerald-400 flex items-center justify-center">
                             <i data-lucide="banknote" class="w-4 h-4"></i>
                         </div>
                     </div>
-                    <p id="kpiFees" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">GHS 0</p>
+                    <p id="kpiFees" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">GHS 0.00</p>
+                    <p class="text-xs text-indigo-300 mt-1">Combined GHS 150 &amp; GHS 250 revenue</p>
                 </div>
             </div>
 
             <!-- Filter Tabs, Search & Export Toolbar -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-4 sm:p-5 border-b border-slate-200 space-y-4">
-                    <!-- Row 1: Category Filter Tabs + Export Buttons -->
+                    <!-- Row 1: Position Tier Filter Tabs + Export Buttons -->
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div class="flex flex-wrap items-center gap-2" role="tablist">
                             <button type="button" data-filter="All"
-                                class="cat-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-2 cursor-pointer">
-                                <span>All</span>
+                                class="tier-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-2 cursor-pointer">
+                                <span>All Applications</span>
                                 <span id="tabCountAll" class="px-1.5 py-0.5 rounded-md bg-white/20 text-[11px]">0</span>
                             </button>
 
-                            <button type="button" data-filter="Skilled"
-                                class="cat-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2 cursor-pointer">
-                                <span>Skilled</span>
-                                <span id="tabCountSkilled" class="px-1.5 py-0.5 rounded-md bg-white text-slate-700 text-[11px]">0</span>
+                            <button type="button" data-filter="Junior Position"
+                                class="tier-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2 cursor-pointer">
+                                <span>Junior Position (GHS 150)</span>
+                                <span id="tabCountJunior" class="px-1.5 py-0.5 rounded-md bg-white text-slate-700 text-[11px]">0</span>
                             </button>
 
-                            <button type="button" data-filter="Semi-Skilled"
-                                class="cat-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2 cursor-pointer">
-                                <span>Semi-Skilled</span>
-                                <span id="tabCountSemiSkilled" class="px-1.5 py-0.5 rounded-md bg-white text-slate-700 text-[11px]">0</span>
-                            </button>
-
-                            <button type="button" data-filter="Non-Skilled"
-                                class="cat-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2 cursor-pointer">
-                                <span>Non-Skilled</span>
-                                <span id="tabCountNonSkilled" class="px-1.5 py-0.5 rounded-md bg-white text-slate-700 text-[11px]">0</span>
+                            <button type="button" data-filter="Senior Position"
+                                class="tier-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2 cursor-pointer">
+                                <span>Senior Position (GHS 250)</span>
+                                <span id="tabCountSenior" class="px-1.5 py-0.5 rounded-md bg-white text-slate-700 text-[11px]">0</span>
                             </button>
                         </div>
 
@@ -419,7 +414,7 @@
                             <button type="button" id="exportCsvBtn"
                                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
                                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                                <span>Export Filtered CSV</span>
+                                <span>Export CSV</span>
                             </button>
                             <button type="button" id="exportJsonBtn"
                                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
@@ -435,7 +430,7 @@
                             <i data-lucide="search" class="w-4 h-4"></i>
                         </div>
                         <input type="text" id="searchInput"
-                            placeholder="Search by Name, Role, Phone, Email, Qualification, or Payment Reference..."
+                            placeholder="Search by Full Name, Email, Phone, Role / Position Title, or Paystack Reference..."
                             class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition">
                         <button type="button" id="clearSearchBtn" class="hidden absolute inset-y-0 right-0 pr-3.5 text-slate-400 hover:text-slate-600 flex items-center cursor-pointer">
                             <i data-lucide="x-circle" class="w-4 h-4"></i>
@@ -448,11 +443,12 @@
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
                             <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
-                                <th class="py-3.5 px-4">Applicant &amp; Contact</th>
-                                <th class="py-3.5 px-4">Category &amp; Role</th>
-                                <th class="py-3.5 px-4">Qualification &amp; Exp</th>
-                                <th class="py-3.5 px-4">Payment Ref &amp; Fee</th>
-                                <th class="py-3.5 px-4">Date</th>
+                                <th class="py-3.5 px-4">Applicant</th>
+                                <th class="py-3.5 px-4">Phone / WhatsApp</th>
+                                <th class="py-3.5 px-4">Applied Role</th>
+                                <th class="py-3.5 px-4">Position Tier</th>
+                                <th class="py-3.5 px-4">Fee Paid</th>
+                                <th class="py-3.5 px-4">Submitted Date</th>
                                 <th class="py-3.5 px-4 text-right">Actions</th>
                             </tr>
                         </thead>
@@ -469,7 +465,7 @@
                     </div>
                     <h3 class="text-sm font-bold text-slate-800">No applicant records found</h3>
                     <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                        Submissions from <code class="font-mono text-indigo-600">index.html</code> will appear here live. You can also click <strong>Load Sample Test Records</strong> above to test cloud syncing across devices.
+                        Submissions from <code class="font-mono text-indigo-600">index.html</code> will appear here live with automatic Junior/Senior classification. You can also click <strong>Load Sample Test Records</strong> above.
                     </p>
                 </div>
             </div>
@@ -479,7 +475,7 @@
         <!-- Dashboard Footer -->
         <footer class="border-t border-slate-200 bg-white mt-auto">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-                <p>&copy; <span id="currentYear"></span> CareerConnect &mdash; Developer Portal</p>
+                <p>&copy; <span id="currentYear"></span> CareerConnect Ghana &mdash; <code class="font-mono text-slate-600">developer.html</code></p>
                 <p>Authorized Access Only (Stasco &amp; Tito) &bull; Real-Time Cloud Sync</p>
             </div>
         </footer>
@@ -634,7 +630,7 @@
         let pendingDevRecord = null;    // Firebase record fetched during Step 2
         let currentDeveloper = null;    // Active logged-in developer
         let allApplications = [];       // Live normalized array from Firebase
-        let activeFilter = 'All';       // 'All' | 'Skilled' | 'Semi-Skilled' | 'Non-Skilled'
+        let activeFilter = 'All';       // 'All' | 'Junior Position' | 'Senior Position'
         let searchQuery = '';
         let pendingDeleteId = null;
         let unsubscribeApps = null;
@@ -679,393 +675,63 @@
 
         /**
          * ====================================================================
-         * 3. LIVE FIREBASE CONNECTION STATUS MONITOR
+         * 7. REAL-TIME APPLICANT SUBSCRIPTION & AUTOMATIC TIER CLASSIFICATION
          * ====================================================================
          */
-        function updateCloudStatusUI(state) {
-            const dots = document.querySelectorAll('.cloud-status-dot');
-            const texts = document.querySelectorAll('.cloud-status-text');
-
-            dots.forEach((dot) => {
-                if (state === 'connected') {
-                    dot.className = 'cloud-status-dot w-2 h-2 rounded-full bg-emerald-400';
-                } else if (state === 'connecting') {
-                    dot.className = 'cloud-status-dot w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-                } else {
-                    dot.className = 'cloud-status-dot w-2 h-2 rounded-full bg-rose-500';
-                }
-            });
-
-            texts.forEach((text) => {
-                if (state === 'connected') {
-                    text.textContent = 'Cloud Synced';
-                    text.className = 'cloud-status-text text-emerald-400';
-                } else if (state === 'connecting') {
-                    text.textContent = 'Connecting...';
-                    text.className = 'cloud-status-text text-amber-300';
-                } else {
-                    text.textContent = 'Offline / Error';
-                    text.className = 'cloud-status-text text-rose-400';
-                }
-            });
-        }
-
-        const connectedRef = ref(db, '.info/connected');
-        onValue(connectedRef, (snap) => {
-            if (snap.val() === true) {
-                updateCloudStatusUI('connected');
-            } else {
-                updateCloudStatusUI('offline');
-            }
-        }, () => {
-            updateCloudStatusUI('offline');
-        });
-
-        function handleFirebaseError(err) {
-            console.error('Firebase Error:', err);
-            const msg = String(err?.message || err || '').toLowerCase();
-            if (msg.includes('permission_denied') || msg.includes('permission denied')) {
-                authPermissionBanner.classList.remove('hidden');
-                dashPermissionBanner.classList.remove('hidden');
-                updateCloudStatusUI('offline');
-                showToast('Firebase Permission Denied', 'Database rules may have expired. Check Firebase Console -> Realtime Database -> Rules.', 'error');
-                return true;
-            }
-            return false;
-        }
-
-        /**
-         * ====================================================================
-         * 4. SHA-256 PASSWORD HASHING (Web Crypto API)
-         * ====================================================================
-         */
-        async function hashPasswordSHA256(password) {
-            const encoder = new TextEncoder();
-            const data = encoder.encode(password);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
-        }
-
-        /**
-         * ====================================================================
-         * 5. STRICT TWO-USER CLOUD AUTHENTICATION (STASCO & TITO ONLY)
-         * ====================================================================
-         */
-        function resetAuthToStep1() {
-            pendingUsername = null;
-            pendingDevRecord = null;
-            usernameForm.classList.remove('hidden');
-            setupPasswordForm.classList.add('hidden');
-            loginPasswordForm.classList.add('hidden');
-            usernameError.classList.add('hidden');
-            setupError.classList.add('hidden');
-            loginError.classList.add('hidden');
-            usernameInput.value = '';
-            setupNewPassword.value = '';
-            setupConfirmPassword.value = '';
-            loginPasswordInput.value = '';
-            usernameInput.focus();
-        }
-
-        // Step 1: Verify Username & Check Cloud Record
-        usernameForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            usernameError.classList.add('hidden');
-
-            const rawInput = usernameInput.value.trim().toLowerCase();
-            const properName = AUTHORIZED_DEVS[rawInput];
-
-            if (!properName) {
-                usernameErrorText.textContent = 'Access Denied: Only Stasco and Tito are authorized.';
-                usernameError.classList.remove('hidden');
-                return;
-            }
-
-            usernameSubmitBtn.disabled = true;
-            usernameSubmitText.textContent = 'Checking Cloud...';
-
-            try {
-                const devRef = ref(db, `developers/${rawInput}`);
-                const snapshot = await get(devRef);
-
-                pendingUsername = properName;
-                usernameForm.classList.add('hidden');
-
-                if (!snapshot.exists() || !snapshot.val()?.passwordHash) {
-                    // First-Time Password Setup
-                    pendingDevRecord = null;
-                    setupDevName.textContent = properName;
-                    setupPasswordForm.classList.remove('hidden');
-                    setupNewPassword.focus();
-                } else {
-                    // Returning Login
-                    pendingDevRecord = snapshot.val();
-                    loginDevName.textContent = properName;
-                    loginAvatar.textContent = properName.charAt(0).toUpperCase();
-                    loginPasswordForm.classList.remove('hidden');
-                    loginPasswordInput.focus();
-                }
-            } catch (err) {
-                if (!handleFirebaseError(err)) {
-                    usernameErrorText.textContent = 'Could not reach Firebase. Check your internet connection and try again.';
-                    usernameError.classList.remove('hidden');
-                }
-            } finally {
-                usernameSubmitBtn.disabled = false;
-                usernameSubmitText.textContent = 'Continue';
-            }
-        });
-
-        // Step 2A: First-Time Password Setup -> Save to Firebase
-        setupPasswordForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            setupError.classList.add('hidden');
-
-            const pw = setupNewPassword.value;
-            const confirmPw = setupConfirmPassword.value;
-
-            if (pw.length < 6) {
-                setupErrorText.textContent = 'Password must be at least 6 characters long.';
-                setupError.classList.remove('hidden');
-                return;
-            }
-
-            if (pw !== confirmPw) {
-                setupErrorText.textContent = 'Passwords do not match. Please re-enter.';
-                setupError.classList.remove('hidden');
-                return;
-            }
-
-            setupSubmitBtn.disabled = true;
-            setupSubmitText.textContent = 'Saving to Cloud...';
-
-            try {
-                const passwordHash = await hashPasswordSHA256(pw);
-                const nowIso = new Date().toISOString();
-                const devKey = pendingUsername.toLowerCase();
-
-                await set(ref(db, `developers/${devKey}`), {
-                    username: pendingUsername,
-                    passwordHash: passwordHash,
-                    createdAt: nowIso,
-                    updatedAt: nowIso
-                });
-
-                enterDashboard(pendingUsername);
-                showToast('Cloud Password Created', `Welcome, ${pendingUsername}! Your password is now synced across all devices.`, 'success');
-            } catch (err) {
-                if (!handleFirebaseError(err)) {
-                    setupErrorText.textContent = 'Failed to save password to Firebase. Please try again.';
-                    setupError.classList.remove('hidden');
-                }
-            } finally {
-                setupSubmitBtn.disabled = false;
-                setupSubmitText.textContent = 'Create Password & Enter Portal';
-            }
-        });
-
-        // Step 2B: Returning Login -> Verify against Firebase Hash
-        loginPasswordForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            loginError.classList.add('hidden');
-
-            const pw = loginPasswordInput.value;
-            if (!pw) {
-                loginErrorText.textContent = 'Please enter your password.';
-                loginError.classList.remove('hidden');
-                return;
-            }
-
-            loginSubmitBtn.disabled = true;
-            loginSubmitText.textContent = 'Verifying...';
-
-            try {
-                const enteredHash = await hashPasswordSHA256(pw);
-                // Re-fetch latest hash from Firebase in case password was changed on another device
-                const snapshot = await get(ref(db, `developers/${pendingUsername.toLowerCase()}`));
-                const cloudHash = snapshot.exists() ? snapshot.val().passwordHash : pendingDevRecord?.passwordHash;
-
-                if (cloudHash && enteredHash === cloudHash) {
-                    enterDashboard(pendingUsername);
-                    showToast('Signed In', `Welcome back, ${pendingUsername}.`, 'success');
-                } else {
-                    loginErrorText.textContent = 'Incorrect password.';
-                    loginError.classList.remove('hidden');
-                    loginPasswordInput.value = '';
-                    loginPasswordInput.focus();
-                }
-            } catch (err) {
-                if (!handleFirebaseError(err)) {
-                    loginErrorText.textContent = 'Verification failed. Check your connection and try again.';
-                    loginError.classList.remove('hidden');
-                }
-            } finally {
-                loginSubmitBtn.disabled = false;
-                loginSubmitText.textContent = 'Sign In to Developer Portal';
-            }
-        });
-
-        // Switch User & Show/Hide Password Toggles
-        document.querySelectorAll('.switch-user-btn').forEach((btn) => {
-            btn.addEventListener('click', resetAuthToStep1);
-        });
-
-        document.querySelectorAll('.pw-toggle-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const input = document.getElementById(btn.dataset.togglePw);
-                if (!input) return;
-                const isPw = input.type === 'password';
-                input.type = isPw ? 'text' : 'password';
-                btn.innerHTML = isPw
-                    ? '<i data-lucide="eye-off" class="w-4 h-4"></i>'
-                    : '<i data-lucide="eye" class="w-4 h-4"></i>';
-                if (typeof lucide !== 'undefined') lucide.createIcons();
-            });
-        });
-
-        // Enter Dashboard & Subscribe to Live Firebase Applications
-        function enterDashboard(devName) {
-            currentDeveloper = devName;
-            sessionStorage.setItem(SESSION_STORAGE_KEY, devName);
-            document.getElementById('navDevName').textContent = devName;
-
-            authSection.classList.add('hidden');
-            dashboardSection.classList.remove('hidden');
-            subscribeToApplications();
-        }
-
-        // Logout
-        document.getElementById('logoutBtn').addEventListener('click', () => {
-            sessionStorage.removeItem(SESSION_STORAGE_KEY);
-            currentDeveloper = null;
-            if (typeof unsubscribeApps === 'function') {
-                unsubscribeApps();
-                unsubscribeApps = null;
-            }
-            dashboardSection.classList.add('hidden');
-            authSection.classList.remove('hidden');
-            resetAuthToStep1();
-            showToast('Logged Out', 'You have been securely signed out.', 'info');
-        });
-
-        /**
-         * ====================================================================
-         * 6. CHANGE PASSWORD MODAL (Verified & Saved in Firebase)
-         * ====================================================================
-         */
-        const changePwForm = document.getElementById('changePwForm');
-        const changePwError = document.getElementById('changePwError');
-        const saveNewPwBtn = document.getElementById('saveNewPwBtn');
-
-        document.getElementById('openChangePwBtn').addEventListener('click', () => {
-            changePwForm.reset();
-            changePwError.classList.add('hidden');
-            changePwModal.classList.remove('hidden');
-        });
-
-        function closeChangePwModal() {
-            changePwModal.classList.add('hidden');
-        }
-        document.getElementById('closeChangePwX').addEventListener('click', closeChangePwModal);
-        document.getElementById('cancelChangePwBtn').addEventListener('click', closeChangePwModal);
-
-        changePwForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            changePwError.classList.add('hidden');
-
-            const currentPw = document.getElementById('currentPwInput').value;
-            const newPw = document.getElementById('newPwInput').value;
-            const confirmNewPw = document.getElementById('confirmNewPwInput').value;
-
-            if (newPw.length < 6) {
-                changePwError.textContent = 'New password must be at least 6 characters long.';
-                changePwError.classList.remove('hidden');
-                return;
-            }
-            if (newPw !== confirmNewPw) {
-                changePwError.textContent = 'New passwords do not match.';
-                changePwError.classList.remove('hidden');
-                return;
-            }
-
-            saveNewPwBtn.disabled = true;
-            saveNewPwBtn.textContent = 'Updating...';
-
-            try {
-                const devKey = currentDeveloper.toLowerCase();
-                const devRef = ref(db, `developers/${devKey}`);
-                const snapshot = await get(devRef);
-                const existing = snapshot.exists() ? snapshot.val() : null;
-
-                const currentHash = await hashPasswordSHA256(currentPw);
-                if (!existing || existing.passwordHash !== currentHash) {
-                    changePwError.textContent = 'Current password is incorrect.';
-                    changePwError.classList.remove('hidden');
-                    return;
-                }
-
-                const newHash = await hashPasswordSHA256(newPw);
-                await set(devRef, {
-                    username: currentDeveloper,
-                    passwordHash: newHash,
-                    createdAt: existing.createdAt || new Date().toISOString(),
-                    updatedAt: new Date().toISOString()
-                });
-
-                closeChangePwModal();
-                showToast('Password Updated', 'Your new password has been synced to Firebase.', 'success');
-            } catch (err) {
-                if (!handleFirebaseError(err)) {
-                    changePwError.textContent = 'Failed to update password. Please try again.';
-                    changePwError.classList.remove('hidden');
-                }
-            } finally {
-                saveNewPwBtn.disabled = false;
-                saveNewPwBtn.textContent = 'Update Password';
-            }
-        });
-
-        /**
-         * ====================================================================
-         * 7. REAL-TIME APPLICANT SUBSCRIPTION & FLEXIBLE NORMALIZATION
-         * ====================================================================
-         */
-        function normalizeCategory(rawCat) {
-            const c = String(rawCat || '').trim().toLowerCase();
-            if (c === 'skilled') return 'Skilled';
-            if (c === 'semi-skilled' || c === 'semi skilled' || c === 'semiskilled') return 'Semi-Skilled';
-            if (c === 'non-skilled' || c === 'non skilled' || c === 'nonskilled' || c === 'unskilled') return 'Non-Skilled';
-            return 'Skilled';
-        }
+        const SENIOR_TITLE_REGEX = /\b(senior|manager|director|lead|chief|head|principal|architect|controller|superintendent|specialist|consultant|officer|physician|pharmacist|matron|dean|lecturer|counsel|secretary)\b/i;
 
         function parseAmount(rawVal) {
-            if (typeof rawVal === 'number' && !isNaN(rawVal)) return rawVal;
+            if (typeof rawVal === 'number' && !isNaN(rawVal) && rawVal > 0) return rawVal;
             const match = String(rawVal || '').match(/[\d.]+/);
             if (match) {
                 const num = parseFloat(match[0]);
-                if (!isNaN(num)) return num;
+                if (!isNaN(num) && num > 0) return num;
             }
-            return 101;
+            return null;
+        }
+
+        function inferPositionTierAndFee(raw) {
+            const r = raw || {};
+            const explicitTier = String(r.positionTier || r.tier || '').trim().toLowerCase();
+            const parsedFee = parseAmount(r.feeAmount ?? r.amount ?? r.amountPaid);
+            const roleTitle = String(r.role || r.positionTitle || r.position || '').trim();
+
+            if (explicitTier.includes('senior')) {
+                return { tier: 'Senior Position', fee: parsedFee || 250 };
+            }
+            if (explicitTier.includes('junior')) {
+                return { tier: 'Junior Position', fee: parsedFee || 150 };
+            }
+            if (parsedFee !== null && parsedFee >= 250) {
+                return { tier: 'Senior Position', fee: parsedFee };
+            }
+            if (SENIOR_TITLE_REGEX.test(roleTitle)) {
+                return { tier: 'Senior Position', fee: parsedFee || 250 };
+            }
+            return { tier: 'Junior Position', fee: parsedFee || 150 };
         }
 
         function normalizeRecord(id, raw) {
             const r = raw || {};
+            const { tier, fee } = inferPositionTierAndFee(r);
             return {
                 id: id,
                 fullName: r.fullName || r.name || 'Unnamed Applicant',
                 email: r.email || '-',
                 phone: r.phone || '-',
-                gender: r.gender || '-',
-                age: r.age ?? '-',
+                cityRegion: r.cityRegion || r.address || r.location || '-',
                 qualification: r.qualification || r.highestQualification || '-',
                 experience: r.experience ?? r.yearsOfExperience ?? 0,
-                category: normalizeCategory(r.category),
-                role: r.role || r.position || '-',
-                cvName: r.cvName || r.cvFileName || 'None',
-                paymentRef: r.paymentRef || r.reference || '-',
-                amount: parseAmount(r.amount ?? r.amountPaid),
-                status: r.status || r.paymentStatus || (r.paymentMode ? `PAID (${r.paymentMode})` : 'PAID'),
+                coverSummary: r.coverSummary || r.notes || 'None',
+                industry: r.industry || 'General',
+                role: r.role || r.positionTitle || r.position || '-',
+                positionTier: tier,
+                feeAmount: fee,
+                cvName: r.cvFileName || r.cvName || 'None',
+                paymentRef: r.paymentReference || r.paymentRef || r.reference || '-',
+                status: r.paymentStatus || r.status || (r.paymentMode ? `Paid (${r.paymentMode})` : 'Paid'),
+                paymentMode: r.paymentMode || 'Verified',
+                termsAccepted: r.termsAccepted !== false,
                 submittedAt: r.submittedAt || r.createdAt || new Date().toISOString()
             };
         }
@@ -1083,7 +749,6 @@
                     allApplications = [];
                 } else {
                     allApplications = Object.entries(data).map(([key, val]) => normalizeRecord(key, val));
-                    // Sort newest first
                     allApplications.sort((a, b) => new Date(b.submittedAt || 0) - new Date(a.submittedAt || 0));
                 }
                 renderDashboard();
@@ -1091,6 +756,11 @@
                 handleFirebaseError(err);
             });
         }
+
+        document.getElementById('refreshFeedBtn').addEventListener('click', () => {
+            subscribeToApplications();
+            showToast('Feed Refreshed', 'Synced latest applications from Firebase Realtime Database.', 'info');
+        });
 
         /**
          * ====================================================================
@@ -1101,7 +771,7 @@
             let list = allApplications;
 
             if (activeFilter !== 'All') {
-                list = list.filter((r) => r.category === activeFilter);
+                list = list.filter((r) => r.positionTier === activeFilter);
             }
 
             const q = searchQuery.trim().toLowerCase();
@@ -1109,10 +779,10 @@
                 list = list.filter((r) => {
                     const haystack = [
                         r.fullName,
-                        r.role,
-                        r.phone,
                         r.email,
-                        r.qualification,
+                        r.phone,
+                        r.role,
+                        r.positionTier,
                         r.paymentRef
                     ].join(' ').toLowerCase();
                     return haystack.includes(q);
@@ -1123,34 +793,39 @@
         }
 
         function renderDashboard() {
-            const cSkilled = allApplications.filter((r) => r.category === 'Skilled').length;
-            const cSemi = allApplications.filter((r) => r.category === 'Semi-Skilled').length;
-            const cNon = allApplications.filter((r) => r.category === 'Non-Skilled').length;
+            const juniorRecords = allApplications.filter((r) => r.positionTier === 'Junior Position');
+            const seniorRecords = allApplications.filter((r) => r.positionTier === 'Senior Position');
+
             const cTotal = allApplications.length;
-            const totalFees = allApplications.reduce((sum, r) => sum + (Number(r.amount) || 101), 0);
+            const cJunior = juniorRecords.length;
+            const cSenior = seniorRecords.length;
 
-            // Update KPIs
+            const juniorSubtotal = juniorRecords.reduce((sum, r) => sum + (Number(r.feeAmount) || 150), 0);
+            const seniorSubtotal = seniorRecords.reduce((sum, r) => sum + (Number(r.feeAmount) || 250), 0);
+            const totalFees = juniorSubtotal + seniorSubtotal;
+
+            // Update 4 KPI Cards
             document.getElementById('kpiTotal').textContent = cTotal;
-            document.getElementById('kpiSkilled').textContent = cSkilled;
-            document.getElementById('kpiSemiSkilled').textContent = cSemi;
-            document.getElementById('kpiNonSkilled').textContent = cNon;
-            document.getElementById('kpiFees').textContent = `GHS ${totalFees.toLocaleString()}`;
+            document.getElementById('kpiJuniorCount').textContent = cJunior;
+            document.getElementById('kpiJuniorSubtotal').textContent = `Subtotal: GHS ${juniorSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('kpiSeniorCount').textContent = cSenior;
+            document.getElementById('kpiSeniorSubtotal').textContent = `Subtotal: GHS ${seniorSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('kpiFees').textContent = `GHS ${totalFees.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-            // Update Tab Count Badges
+            // Update Filter Tab Badges
             document.getElementById('tabCountAll').textContent = cTotal;
-            document.getElementById('tabCountSkilled').textContent = cSkilled;
-            document.getElementById('tabCountSemiSkilled').textContent = cSemi;
-            document.getElementById('tabCountNonSkilled').textContent = cNon;
+            document.getElementById('tabCountJunior').textContent = cJunior;
+            document.getElementById('tabCountSenior').textContent = cSenior;
 
             // Update Active Tab Styles
-            document.querySelectorAll('.cat-tab-btn').forEach((btn) => {
+            document.querySelectorAll('.tier-tab-btn').forEach((btn) => {
                 const isSelected = btn.dataset.filter === activeFilter;
                 const badge = btn.querySelector('span:last-child');
                 if (isSelected) {
-                    btn.className = 'cat-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-2 cursor-pointer';
+                    btn.className = 'tier-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition flex items-center gap-2 cursor-pointer';
                     if (badge) badge.className = 'px-1.5 py-0.5 rounded-md bg-white/20 text-white text-[11px]';
                 } else {
-                    btn.className = 'cat-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2 cursor-pointer';
+                    btn.className = 'tier-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-2 cursor-pointer';
                     if (badge) badge.className = 'px-1.5 py-0.5 rounded-md bg-white text-slate-700 text-[11px]';
                 }
             });
@@ -1168,37 +843,36 @@
 
             emptyState.classList.add('hidden');
 
-            const badgeStyles = {
-                'Skilled': 'bg-emerald-100 text-emerald-800 border-emerald-200',
-                'Semi-Skilled': 'bg-sky-100 text-sky-800 border-sky-200',
-                'Non-Skilled': 'bg-amber-100 text-amber-800 border-amber-200'
-            };
-
             tbody.innerHTML = filtered.map((r) => {
-                const catClass = badgeStyles[r.category] || 'bg-slate-100 text-slate-700 border-slate-200';
+                const isSenior = r.positionTier === 'Senior Position';
+                const tierBadgeClass = isSenior
+                    ? 'bg-purple-100 text-purple-800 border-purple-200'
+                    : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                const tierDotClass = isSenior ? 'bg-purple-600' : 'bg-emerald-600';
+
                 return `
                     <tr class="hover:bg-slate-50/90 transition">
                         <td class="py-3.5 px-4">
                             <div class="font-bold text-slate-900">${escapeHtml(r.fullName)}</div>
                             <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.email)}</div>
-                            <div class="text-xs text-slate-500">${escapeHtml(r.phone)}</div>
-                        </td>
-                        <td class="py-3.5 px-4">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border ${catClass}">
-                                ${escapeHtml(r.category)}
-                            </span>
-                            <div class="font-semibold text-slate-800 mt-1">${escapeHtml(r.role)}</div>
-                        </td>
-                        <td class="py-3.5 px-4">
-                            <div class="font-medium text-slate-800">${escapeHtml(r.qualification)}</div>
-                            <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.experience)} yr(s) exp &bull; ${escapeHtml(r.gender)}, ${escapeHtml(r.age)}</div>
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
-                            <div class="font-mono text-xs font-bold text-slate-800">${escapeHtml(r.paymentRef)}</div>
-                            <div class="flex items-center gap-1.5 mt-1">
-                                <span class="text-xs font-bold text-emerald-700">GHS ${escapeHtml(r.amount)}</span>
-                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">${escapeHtml(r.status)}</span>
-                            </div>
+                            <div class="font-medium text-slate-800">${escapeHtml(r.phone)}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.cityRegion)}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="font-bold text-slate-900">${escapeHtml(r.role)}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.qualification)} &bull; ${escapeHtml(r.experience)} yr(s)</div>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${tierBadgeClass}">
+                                <span class="w-1.5 h-1.5 rounded-full ${tierDotClass}"></span>
+                                ${escapeHtml(r.positionTier)}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <div class="text-xs font-extrabold text-slate-900">GHS ${Number(r.feeAmount).toFixed(2)}</div>
+                            <div class="font-mono text-[11px] text-slate-500 mt-0.5">${escapeHtml(r.paymentRef)}</div>
                         </td>
                         <td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">
                             ${escapeHtml(formatDate(r.submittedAt))}
@@ -1207,7 +881,7 @@
                             <div class="inline-flex items-center gap-1.5">
                                 <button type="button" data-action="view" data-id="${escapeAttr(r.id)}"
                                     class="row-action-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
-                                    View
+                                    View Details
                                 </button>
                                 <button type="button" data-action="delete" data-id="${escapeAttr(r.id)}"
                                     class="row-action-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer">
@@ -1238,8 +912,8 @@
             }
         });
 
-        // Category Filter Tabs
-        document.querySelectorAll('.cat-tab-btn').forEach((btn) => {
+        // Position Tier Filter Tabs
+        document.querySelectorAll('.tier-tab-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
                 activeFilter = btn.dataset.filter;
                 renderDashboard();
@@ -1266,51 +940,65 @@
          * ====================================================================
          */
         function openDetailModal(record) {
+            const isSenior = record.positionTier === 'Senior Position';
+            const tierCardClass = isSenior
+                ? 'bg-purple-50 border-purple-200 text-purple-900'
+                : 'bg-emerald-50 border-emerald-200 text-emerald-900';
             const body = document.getElementById('detailModalBody');
+
             body.innerHTML = `
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                         <span class="text-[11px] uppercase font-bold text-slate-400 block">Full Name</span>
                         <span class="font-bold text-slate-900 mt-0.5 block">${escapeHtml(record.fullName)}</span>
                     </div>
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Skill Category</span>
-                        <span class="font-bold text-indigo-700 mt-0.5 block">${escapeHtml(record.category)}</span>
+                    <div class="p-3 rounded-xl border ${tierCardClass}">
+                        <span class="text-[11px] uppercase font-bold opacity-75 block">Automatic Position Tier</span>
+                        <span class="font-extrabold mt-0.5 block">${escapeHtml(record.positionTier)}</span>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 sm:col-span-2">
-                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Role / Position</span>
-                        <span class="font-bold text-slate-900 mt-0.5 block">${escapeHtml(record.role)}</span>
+                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Applied Role / Position</span>
+                        <span class="font-bold text-indigo-700 mt-0.5 block">${escapeHtml(record.role)}</span>
+                        <span class="text-xs text-slate-500 mt-0.5 block">Industry: ${escapeHtml(record.industry)}</span>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                         <span class="text-[11px] uppercase font-bold text-slate-400 block">Email Address</span>
                         <span class="font-medium text-slate-800 mt-0.5 block break-all">${escapeHtml(record.email)}</span>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Phone Number</span>
+                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Phone / WhatsApp</span>
                         <span class="font-medium text-slate-800 mt-0.5 block">${escapeHtml(record.phone)}</span>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Gender &amp; Age</span>
-                        <span class="font-medium text-slate-800 mt-0.5 block">${escapeHtml(record.gender)}, ${escapeHtml(record.age)} yrs</span>
+                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Residential City / Address</span>
+                        <span class="font-medium text-slate-800 mt-0.5 block">${escapeHtml(record.cityRegion)}</span>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                         <span class="text-[11px] uppercase font-bold text-slate-400 block">Qualification &amp; Experience</span>
                         <span class="font-medium text-slate-800 mt-0.5 block">${escapeHtml(record.qualification)} (${escapeHtml(record.experience)} yrs)</span>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 sm:col-span-2">
+                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Additional Notes / Cover Summary</span>
+                        <span class="font-medium text-slate-800 mt-0.5 block leading-relaxed">${escapeHtml(record.coverSummary)}</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                         <span class="text-[11px] uppercase font-bold text-slate-400 block">CV / Resume Filename</span>
                         <span class="font-medium text-slate-800 mt-0.5 block">${escapeHtml(record.cvName)}</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-[11px] uppercase font-bold text-slate-400 block">Terms &amp; Conditions</span>
+                        <span class="font-semibold text-emerald-700 mt-0.5 block">${record.termsAccepted ? 'Accepted' : 'Pending'} &bull; ${escapeHtml(formatDate(record.submittedAt))}</span>
                     </div>
                     <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
                         <span class="text-[11px] uppercase font-bold text-emerald-700 block">Paystack Reference</span>
                         <span class="font-mono font-bold text-emerald-900 mt-0.5 block">${escapeHtml(record.paymentRef)}</span>
                     </div>
                     <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-                        <span class="text-[11px] uppercase font-bold text-emerald-700 block">Fee &amp; Status</span>
-                        <span class="font-bold text-emerald-900 mt-0.5 block">GHS ${escapeHtml(record.amount)} &bull; ${escapeHtml(record.status)}</span>
+                        <span class="text-[11px] uppercase font-bold text-emerald-700 block">Fee Paid &amp; Status</span>
+                        <span class="font-extrabold text-emerald-900 mt-0.5 block">GHS ${Number(record.feeAmount).toFixed(2)} &bull; ${escapeHtml(record.status)} (${escapeHtml(record.paymentMode)})</span>
                     </div>
                 </div>
-                <p class="text-[11px] text-slate-400 text-right">Firebase ID: ${escapeHtml(record.id)} &bull; Submitted: ${escapeHtml(formatDate(record.submittedAt))}</p>
+                <p class="text-[11px] text-slate-400 text-right">Firebase ID: ${escapeHtml(record.id)}</p>
             `;
             detailModal.classList.remove('hidden');
         }
@@ -1362,24 +1050,26 @@
             }
 
             const headers = [
-                'Firebase ID', 'Submitted At', 'Category', 'Role', 'Full Name', 'Email', 'Phone',
-                'Gender', 'Age', 'Qualification', 'Experience (Yrs)', 'CV Filename',
-                'Amount (GHS)', 'Payment Reference', 'Status'
+                'Firebase ID', 'Submitted At', 'Position Tier', 'Fee (GHS)', 'Applied Role', 'Industry',
+                'Full Name', 'Email', 'Phone', 'Residential City/Region',
+                'Qualification', 'Experience (Yrs)', 'CV Filename',
+                'Payment Reference', 'Payment Status'
             ];
 
             const rows = [headers.join(',')];
             records.forEach((r) => {
                 const line = [
-                    r.id, r.submittedAt, r.category, r.role, r.fullName, r.email, r.phone,
-                    r.gender, r.age, r.qualification, r.experience, r.cvName,
-                    r.amount, r.paymentRef, r.status
+                    r.id, r.submittedAt, r.positionTier, Number(r.feeAmount).toFixed(2), r.role, r.industry,
+                    r.fullName, r.email, r.phone, r.cityRegion,
+                    r.qualification, r.experience, r.cvName,
+                    r.paymentRef, r.status
                 ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`);
                 rows.push(line.join(','));
             });
 
-            // UTF-8 BOM for clean Excel opening
+            const slug = activeFilter.toLowerCase().replace(/\s+/g, '_');
             const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-            triggerDownload(blob, `careerconnect_${activeFilter.toLowerCase()}_${Date.now()}.csv`);
+            triggerDownload(blob, `careerconnect_${slug}_${Date.now()}.csv`);
             showToast('CSV Exported', `Downloaded ${records.length} record(s) for "${activeFilter}".`, 'success');
         });
 
@@ -1389,28 +1079,28 @@
                 return;
             }
 
-            const skilled = allApplications.filter((r) => r.category === 'Skilled');
-            const semiSkilled = allApplications.filter((r) => r.category === 'Semi-Skilled');
-            const nonSkilled = allApplications.filter((r) => r.category === 'Non-Skilled');
-            const totalFeesGHS = allApplications.reduce((sum, r) => sum + (Number(r.amount) || 101), 0);
+            const juniorPositions = allApplications.filter((r) => r.positionTier === 'Junior Position');
+            const seniorPositions = allApplications.filter((r) => r.positionTier === 'Senior Position');
+            const juniorFeesGHS = juniorPositions.reduce((sum, r) => sum + (Number(r.feeAmount) || 150), 0);
+            const seniorFeesGHS = seniorPositions.reduce((sum, r) => sum + (Number(r.feeAmount) || 250), 0);
 
             const payload = {
                 exportedAt: new Date().toISOString(),
                 summary: {
-                    totalApplicants: allApplications.length,
-                    skilledCount: skilled.length,
-                    semiSkilledCount: semiSkilled.length,
-                    nonSkilledCount: nonSkilled.length,
-                    totalFeesGHS: totalFeesGHS
+                    totalApplications: allApplications.length,
+                    juniorPositionCount: juniorPositions.length,
+                    seniorPositionCount: seniorPositions.length,
+                    juniorFeesGHS: juniorFeesGHS,
+                    seniorFeesGHS: seniorFeesGHS,
+                    totalCollectedFeesGHS: juniorFeesGHS + seniorFeesGHS
                 },
-                skilled: skilled,
-                semiSkilled: semiSkilled,
-                nonSkilled: nonSkilled
+                juniorPositions: juniorPositions,
+                seniorPositions: seniorPositions
             };
 
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             triggerDownload(blob, `careerconnect_segregated_${Date.now()}.json`);
-            showToast('JSON Exported', 'Downloaded segregated JSON database.', 'success');
+            showToast('JSON Exported', 'Downloaded segregated JSON grouped by Junior & Senior positions.', 'success');
         });
 
         function triggerDownload(blob, filename) {
@@ -1426,7 +1116,7 @@
 
         /**
          * ====================================================================
-         * 11. LOAD SAMPLE TEST RECORDS (Pushes 3 Ghanaian Samples to Firebase)
+         * 11. LOAD SAMPLE TEST RECORDS (4 Ghanaian Applicants: Junior & Senior)
          * ====================================================================
          */
         document.getElementById('loadSampleBtn').addEventListener('click', async () => {
@@ -1436,59 +1126,92 @@
                     fullName: 'Kwame Mensah',
                     email: 'kwame.mensah@example.com',
                     phone: '024 412 8890',
-                    gender: 'Male',
-                    age: 29,
-                    qualification: "Bachelor's Degree",
-                    experience: 5,
-                    category: 'Skilled',
-                    role: 'Software Developer / Engineer',
-                    cvFileName: 'Kwame_Mensah_CV.pdf',
-                    paymentRef: 'TEST-CC-' + String(now).slice(-5) + '-101',
-                    amountPaid: 'GHS 101.00',
-                    amount: 101,
-                    status: 'PAID (Test)',
-                    submittedAt: new Date(now - 3600 * 1000 * 2).toISOString()
+                    cityRegion: 'East Legon, Greater Accra',
+                    qualification: "Master's Degree",
+                    experience: 8,
+                    industry: 'IT, Software & Telecoms',
+                    role: 'Lead Software Architect',
+                    positionTier: 'Senior Position',
+                    feeAmount: 250,
+                    amountPaid: 'GHS 250.00',
+                    coverSummary: '8 years leading enterprise cloud and FinTech systems across West Africa.',
+                    cvFileName: 'Kwame_Mensah_Senior_CV.pdf',
+                    paymentReference: 'TEST-CC-' + String(now).slice(-5) + '-251',
+                    paymentRef: 'TEST-CC-' + String(now).slice(-5) + '-251',
+                    paymentStatus: 'Paid',
+                    paymentMode: 'Test',
+                    termsAccepted: true,
+                    submittedAt: new Date(now - 3600 * 1000 * 1).toISOString()
                 },
                 {
-                    fullName: 'Abena Osei',
+                    fullName: 'Abena Osei-Bonsu',
                     email: 'abena.osei@example.com',
                     phone: '055 789 3341',
-                    gender: 'Female',
-                    age: 25,
+                    cityRegion: 'Kumasi, Ashanti Region',
                     qualification: 'Diploma / HND',
-                    experience: 3,
-                    category: 'Semi-Skilled',
-                    role: 'Receptionist / Front Desk Officer',
+                    experience: 2,
+                    industry: 'Corporate & Administration',
+                    role: 'Front Desk Receptionist',
+                    positionTier: 'Junior Position',
+                    feeAmount: 150,
+                    amountPaid: 'GHS 150.00',
+                    coverSummary: 'Experienced front office coordinator with strong Microsoft Office and client relations skills.',
                     cvFileName: 'Abena_Osei_Resume.docx',
-                    paymentRef: 'TEST-CC-' + String(now).slice(-5) + '-202',
-                    amountPaid: 'GHS 101.00',
-                    amount: 101,
-                    status: 'PAID (Test)',
+                    paymentReference: 'TEST-CC-' + String(now).slice(-5) + '-152',
+                    paymentRef: 'TEST-CC-' + String(now).slice(-5) + '-152',
+                    paymentStatus: 'Paid',
+                    paymentMode: 'Test',
+                    termsAccepted: true,
+                    submittedAt: new Date(now - 3600 * 1000 * 3).toISOString()
+                },
+                {
+                    fullName: 'Nii Armah Tetteh',
+                    email: 'nii.tetteh@example.com',
+                    phone: '020 814 5520',
+                    cityRegion: 'Tema Community 11, Greater Accra',
+                    qualification: "Bachelor's Degree",
+                    experience: 10,
+                    industry: 'Logistics, Supply Chain & Ports',
+                    role: 'Supply Chain & Logistics Manager',
+                    positionTier: 'Senior Position',
+                    feeAmount: 250,
+                    amountPaid: 'GHS 250.00',
+                    coverSummary: 'Certified supply chain specialist with 10 years in Tema Port clearing and fleet operations.',
+                    cvFileName: 'Nii_Armah_Tetteh_CV.pdf',
+                    paymentReference: 'TEST-CC-' + String(now).slice(-5) + '-253',
+                    paymentRef: 'TEST-CC-' + String(now).slice(-5) + '-253',
+                    paymentStatus: 'Paid',
+                    paymentMode: 'Test',
+                    termsAccepted: true,
                     submittedAt: new Date(now - 3600 * 1000 * 5).toISOString()
                 },
                 {
                     fullName: 'Yaw Boateng',
                     email: 'yaw.boateng@example.com',
-                    phone: '020 651 9920',
-                    gender: 'Male',
-                    age: 23,
-                    qualification: 'WASSCE / SSSCE / O-Level',
-                    experience: 1,
-                    category: 'Non-Skilled',
-                    role: 'Loading & Offloading Assistant',
+                    phone: '027 651 9920',
+                    cityRegion: 'Takoradi, Western Region',
+                    qualification: 'Vocational / Technical Certificate (NVTI)',
+                    experience: 3,
+                    industry: 'Trades, Transport & Operations',
+                    role: 'Commercial & Executive Driver',
+                    positionTier: 'Junior Position',
+                    feeAmount: 150,
+                    amountPaid: 'GHS 150.00',
+                    coverSummary: 'Valid License C holder with defensive driving certification and clean safety record.',
                     cvFileName: 'None',
-                    paymentRef: 'TEST-CC-' + String(now).slice(-5) + '-303',
-                    amountPaid: 'GHS 101.00',
-                    amount: 101,
-                    status: 'PAID (Test)',
-                    submittedAt: new Date(now - 3600 * 1000 * 8).toISOString()
+                    paymentReference: 'TEST-CC-' + String(now).slice(-5) + '-154',
+                    paymentRef: 'TEST-CC-' + String(now).slice(-5) + '-154',
+                    paymentStatus: 'Paid',
+                    paymentMode: 'Test',
+                    termsAccepted: true,
+                    submittedAt: new Date(now - 3600 * 1000 * 7).toISOString()
                 }
             ];
 
             try {
                 const appsRef = ref(db, 'applications');
                 await Promise.all(samples.map((record) => push(appsRef, record)));
-                showToast('Sample Records Synced', 'Pushed 3 test applicants (Skilled, Semi-Skilled, Non-Skilled) to Firebase.', 'success');
+                showToast('Sample Records Synced', 'Pushed 4 test applicants (2 Junior GHS 150, 2 Senior GHS 250) to Firebase.', 'success');
             } catch (err) {
                 if (!handleFirebaseError(err)) {
                     showToast('Sync Failed', 'Could not push sample records to Firebase.', 'error');

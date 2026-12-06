@@ -3,14 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CareerConnect Job Application Portal</title>
+    <title>CareerConnect Ghana — Job Application Portal (index.html)</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Paystack Inline JavaScript Library -->
     <script src="https://js.paystack.co/v1/inline.js"></script>
-    <!-- Firebase Compat SDKs (App & Realtime Database) -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Google Fonts: Inter -->
@@ -21,6 +18,21 @@
         body {
             font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
+        }
+        /* Custom subtle scrollbar for role dropdown */
+        .role-dropdown-scroll::-webkit-scrollbar {
+            width: 7px;
+        }
+        .role-dropdown-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        .role-dropdown-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        .role-dropdown-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
         @media print {
             body {
@@ -39,9 +51,25 @@
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
     <!-- ===================================================================== -->
-    <!-- MANDATORY BLOCKING TERMS & CONDITIONS MODAL (Appears First on Load)   -->
+    <!-- CUSTOM TOAST NOTIFICATION BANNER (No alert() / confirm() used)        -->
     <!-- ===================================================================== -->
-    <div id="termsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 no-print">
+    <div id="toastBanner" class="fixed top-4 right-4 z-[70] max-w-sm w-full transform transition-all duration-300 translate-y-[-150%] opacity-0 pointer-events-none no-print">
+        <div class="rounded-xl p-4 shadow-xl border border-slate-200 bg-white flex items-start gap-3 pointer-events-auto">
+            <div id="toastIcon" class="shrink-0 mt-0.5"></div>
+            <div class="flex-1 text-sm">
+                <p id="toastTitle" class="font-bold text-slate-900"></p>
+                <p id="toastMessage" class="text-slate-600 mt-0.5 text-xs leading-relaxed"></p>
+            </div>
+            <button type="button" id="closeToastBtn" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TERMS & CONDITIONS MODAL (Dynamic Fee Reflects Selected Role)         -->
+    <!-- ===================================================================== -->
+    <div id="termsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 no-print">
         <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
             <!-- Modal Header -->
             <div class="bg-slate-900 text-white px-6 py-5 flex items-center justify-between shrink-0">
@@ -51,75 +79,74 @@
                     </div>
                     <div>
                         <h2 class="text-lg font-bold tracking-tight">Terms &amp; Conditions</h2>
-                        <p class="text-xs text-slate-400">Please review and accept before accessing the Job Application Form</p>
+                        <p class="text-xs text-slate-400">CareerConnect Ghana Applicant Agreement</p>
                     </div>
                 </div>
-                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                    Required
-                </span>
+                <button type="button" id="closeTermsModalX" class="text-slate-400 hover:text-white p-1.5 rounded-lg transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
             </div>
 
             <!-- Scrollable Terms Content -->
             <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-600 leading-relaxed">
-                <!-- Clause 1: Application Form Fee -->
-                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                    <div class="flex items-center gap-2 text-slate-900 font-bold mb-1">
+                <!-- Clause 1: Dynamic Application Processing Fee -->
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/90">
+                    <div class="flex items-center gap-2 text-slate-900 font-bold mb-1.5">
                         <i data-lucide="credit-card" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                        <h3>1. Non-Refundable Application Form Fee (GHS 101.00)</h3>
+                        <h3>1. Non-Refundable Application Processing Fee</h3>
                     </div>
-                    <p>
-                        A mandatory, non-refundable <strong>Application Form Fee of GHS 101.00</strong> is required to purchase, register, and process your job application through this portal. Payment is collected securely via <strong>Paystack</strong> using Mobile Money (MTN, Telecel, AT) or Debit/Credit Card (Visa/Mastercard).
+                    <p id="termsDynamicFeeParagraph" class="text-slate-700">
+                        A mandatory, non-refundable <strong>Application Processing Fee</strong> of <strong>GHS 150.00</strong> or <strong>GHS 250.00</strong> (determined automatically by your selected role classification) is required to register, verify, and process your job application. Payment is collected securely via <strong>Paystack</strong> using Mobile Money (MTN, Telecel, AT) or Debit/Credit Card.
                     </p>
                 </div>
 
-                <!-- Clause 2: Post-Placement Success Fee -->
+                <!-- Clause 2: Post-Placement Success Fee Policy -->
                 <div class="p-4 rounded-xl bg-amber-50 border border-amber-300 text-slate-800">
-                    <div class="flex items-center gap-2 text-amber-900 font-bold mb-1">
+                    <div class="flex items-center gap-2 text-amber-900 font-bold mb-1.5">
                         <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0"></i>
                         <h3>2. Post-Placement Success Fee Policy</h3>
                     </div>
                     <p class="text-slate-700">
-                        Upon successfully securing a job placement through CareerConnect, the applicant agrees to pay a mandatory post-placement fee known as a <strong>Success Fee</strong>. Please note that <strong>no fixed amount or percentage has been allocated to the Success Fee yet</strong>; the exact terms and fee structure will be formally communicated and agreed upon in writing prior to final job offer acceptance.
+                        Upon successfully securing a job placement through CareerConnect Ghana and accepting a formal employment offer, the applicant agrees to pay a mandatory post-placement <strong>Success Fee</strong>. Please note that <strong>no fixed amount or percentage has been allocated to the Success Fee yet</strong>; the exact fee structure and payment schedule will be formally communicated and agreed upon in writing prior to final job offer acceptance.
                     </p>
                 </div>
 
                 <!-- Clause 3: Accuracy & Cloud Data Consent -->
-                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                    <div class="flex items-center gap-2 text-slate-900 font-bold mb-1">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/90">
+                    <div class="flex items-center gap-2 text-slate-900 font-bold mb-1.5">
                         <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600 shrink-0"></i>
                         <h3>3. Accuracy of Information &amp; Data Consent</h3>
                     </div>
-                    <p>
-                        You certify that all personal details, qualifications, experience, and skill classifications submitted in this form are accurate and truthful. You consent to CareerConnect storing and categorizing your application (Skilled, Semi-Skilled, or Non-Skilled) in our secure cloud database for recruitment processing and employer matching.
+                    <p class="text-slate-700">
+                        You certify that all personal details, qualifications, experience, and attached CV/resume records submitted in this application are accurate and truthful. You consent to CareerConnect Ghana securely storing and processing your application in our cloud database for recruitment evaluation and employer placement.
                     </p>
                 </div>
             </div>
 
-            <!-- Modal Footer / Agreement Checkbox -->
-            <div class="bg-slate-50 border-t border-slate-200 px-6 py-4 space-y-4 shrink-0">
-                <label class="flex items-start gap-3 cursor-pointer select-none">
-                    <input type="checkbox" id="agreeTermsCheckbox"
-                        class="mt-1 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
-                    <span class="text-xs sm:text-sm font-medium text-slate-800">
-                        <strong>I Agree</strong> &mdash; I have read and accept the Terms &amp; Conditions, including the non-refundable <strong>GHS 101.00 Application Form Fee</strong> and the post-placement <strong>Success Fee</strong> policy.
-                    </span>
-                </label>
-
-                <button type="button" id="acceptTermsBtn" disabled
-                    class="w-full py-3 px-5 rounded-xl bg-emerald-600 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed hover:bg-emerald-700 text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
-                    <span>Accept &amp; Continue</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </button>
+            <!-- Modal Footer -->
+            <div class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+                <p class="text-xs text-slate-500">By checking the box on the form, you agree to all clauses above.</p>
+                <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+                    <button type="button" id="closeTermsModalBtn"
+                        class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs transition cursor-pointer">
+                        Close
+                    </button>
+                    <button type="button" id="acceptAndCheckTermsBtn"
+                        class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Accept Terms</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- BUILT-IN PAYSTACK TEST MODE SIMULATION MODAL                          -->
+    <!-- BUILT-IN PAYSTACK TEST MODE SIMULATOR MODAL                          -->
     <!-- ===================================================================== -->
     <div id="testPaystackModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4 no-print">
         <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
-            <!-- Paystack-style Header -->
+            <!-- Paystack Header -->
             <div class="bg-[#011b33] text-white px-6 py-4 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-[#00c3f7]/20 text-[#00c3f7] flex items-center justify-center font-extrabold text-sm">
@@ -130,23 +157,23 @@
                             <h3 class="font-bold text-sm tracking-tight">Paystack Checkout</h3>
                             <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[10px] font-bold uppercase">Test Mode</span>
                         </div>
-                        <p id="simEmailDisplay" class="text-[11px] text-slate-300 truncate max-w-[200px]">applicant@example.com</p>
+                        <p id="simEmailDisplay" class="text-[11px] text-slate-300 truncate max-w-[190px]">applicant@example.com</p>
                     </div>
                 </div>
                 <div class="text-right">
                     <p class="text-[10px] text-slate-400 uppercase font-semibold">Pay</p>
-                    <p class="text-sm font-extrabold text-emerald-400">GHS 101.00</p>
+                    <p id="simAmountHeader" class="text-sm font-extrabold text-emerald-400">GHS 150.00</p>
                 </div>
             </div>
 
             <!-- Payment Channel Tabs -->
             <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50 text-xs font-bold">
-                <button type="button" id="simTabMomo" onclick="switchSimChannel('momo')"
+                <button type="button" id="simTabMomo"
                     class="py-3 px-4 flex items-center justify-center gap-2 border-b-2 border-emerald-600 text-emerald-700 bg-white cursor-pointer">
                     <i data-lucide="smartphone" class="w-4 h-4"></i>
                     <span>Mobile Money</span>
                 </button>
-                <button type="button" id="simTabCard" onclick="switchSimChannel('card')"
+                <button type="button" id="simTabCard"
                     class="py-3 px-4 flex items-center justify-center gap-2 border-b-2 border-transparent text-slate-500 hover:text-slate-700 cursor-pointer">
                     <i data-lucide="credit-card" class="w-4 h-4"></i>
                     <span>Card</span>
@@ -157,13 +184,13 @@
             <div class="p-6 space-y-4">
                 <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2">
                     <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600"></i>
-                    <span>Placeholder Paystack key detected. Simulating payment in <strong>Test Mode</strong> &mdash; no real money will be charged, and your record will sync directly to Firebase.</span>
+                    <span>Test Mode active. No real money will be charged, and your application will sync directly to Firebase Realtime Database.</span>
                 </div>
 
                 <!-- Mobile Money Panel -->
                 <div id="simMomoPanel" class="space-y-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Money Provider</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Money Network</label>
                         <select id="simMomoNetwork" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-emerald-600">
                             <option value="MTN">MTN Mobile Money</option>
                             <option value="Telecel">Telecel Cash</option>
@@ -201,30 +228,16 @@
                 <!-- Action Buttons -->
                 <div class="pt-2 space-y-2.5">
                     <button type="button" id="confirmSimPayBtn"
-                        class="w-full py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+                        class="w-full py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
                         <i data-lucide="check-circle" class="w-4 h-4"></i>
-                        <span id="confirmSimPayText">Simulate Payment of GHS 101.00</span>
+                        <span id="confirmSimPayText">Simulate Successful Payment</span>
                     </button>
-                    <button type="button" onclick="closeTestPaystackModal()"
+                    <button type="button" id="cancelSimPayBtn"
                         class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs transition cursor-pointer">
                         Cancel Payment
                     </button>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- Custom Toast Notification Banner -->
-    <div id="toastBanner" class="fixed top-4 right-4 z-[60] max-w-sm w-full transform transition-all duration-300 translate-y-[-150%] opacity-0 pointer-events-none no-print">
-        <div class="rounded-xl p-4 shadow-lg border border-slate-200 bg-white flex items-start gap-3 pointer-events-auto">
-            <div id="toastIcon" class="shrink-0 mt-0.5"></div>
-            <div class="flex-1 text-sm">
-                <p id="toastTitle" class="font-bold text-slate-900"></p>
-                <p id="toastMessage" class="text-slate-600 mt-0.5 text-xs leading-relaxed"></p>
-            </div>
-            <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
-                <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
         </div>
     </div>
 
@@ -235,30 +248,32 @@
         <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <!-- Brand Title -->
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white shadow-sm shrink-0">
                     <i data-lucide="briefcase" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">CareerConnect Job Application Portal</h1>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">CareerConnect Ghana</h1>
+                        <span class="hidden md:inline-block px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-400">index.html</span>
+                    </div>
                     <div class="flex items-center gap-2 mt-0.5">
-                        <!-- Subtle Cloud Synced Status Indicator -->
-                        <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold">
                             <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                            <span id="cloudStatusText">Connecting to Cloud...</span>
+                            <span id="cloudStatusText" class="text-amber-300">Connecting...</span>
                         </span>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Side: Fee Badge & Developer Portal Link -->
+            <!-- Right Side: Dynamic Fee Pill & Developer Portal Link -->
             <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
-                    <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
-                    <span>Application Form Fee: GHS 101.00</span>
+                <span id="headerFeeBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold">
+                    <i data-lucide="banknote" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span id="headerFeeText">Select a role to view fee</span>
                 </span>
 
                 <a href="developer.html"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition">
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition">
                     <i data-lucide="shield-lock" class="w-3.5 h-3.5"></i>
                     <span>Developer Portal</span>
                 </a>
@@ -271,98 +286,92 @@
     <!-- ===================================================================== -->
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
 
-        <!-- VIEW 1: APPLICATION FORM -->
+        <!-- VIEW 1: JOB APPLICATION FORM -->
         <section id="applicationFormSection" class="space-y-6">
-            <!-- Intro Banner -->
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-2">
+            <!-- Hero / Page Heading -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-1">
                 <div>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Submit Your Application</h2>
-                    <p class="text-sm text-slate-500 mt-1">Select your skill classification, complete your details, and pay the GHS 101.00 Application Form Fee.</p>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Job Application Portal</h2>
+                    <p class="text-sm text-slate-500 mt-1">Browse over 105 available roles across Ghana, complete your profile, and submit your application.</p>
                 </div>
-                <button type="button" id="reopenTermsBtn"
+                <button type="button" id="topViewTermsBtn"
                     class="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline cursor-pointer">
                     <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                    <span>View Terms &amp; Conditions</span>
+                    <span>Read Terms &amp; Conditions</span>
                 </button>
             </div>
 
             <form id="jobApplicationForm" novalidate class="space-y-6">
 
-                <!-- SECTION 1: INTERACTIVE 3-TIER CLASSIFICATION TABS -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <!-- SECTION 1: DESIRED JOB ROLE SELECTOR (105+ ROLES, SEARCHABLE) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-visible">
+                    <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 rounded-t-2xl flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
                             <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">1</span>
-                            <h3 class="font-bold text-slate-800 text-base">Skill Classification &amp; Preferred Role</h3>
+                            <h3 class="font-bold text-slate-800 text-base">Select Desired Job Role</h3>
                         </div>
-                        <span id="activeTierBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
-                            Skilled
-                        </span>
+                        <span class="text-xs font-medium text-slate-500">108 Active Roles</span>
                     </div>
 
-                    <div class="p-6 space-y-5">
-                        <!-- 3-Tab Selector -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" role="tablist" aria-label="Skill Classification">
-                            <button type="button" data-tier="Skilled"
-                                class="tier-tab-btn p-4 rounded-xl border-2 border-emerald-600 bg-emerald-50/70 text-left transition cursor-pointer">
-                                <div class="flex items-center justify-between mb-1">
-                                    <span class="font-bold text-slate-900 text-sm">Skilled</span>
-                                    <i data-lucide="award" class="w-4 h-4 text-emerald-600"></i>
-                                </div>
-                                <p class="text-xs text-slate-600 leading-relaxed">Professional, degree, diploma, or certified technical roles.</p>
-                            </button>
+                    <div class="p-6 space-y-4">
+                        <div class="relative" id="roleSelectorContainer">
+                            <label for="roleSearchInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Desired Job Role / Position <span class="text-rose-500">*</span>
+                            </label>
 
-                            <button type="button" data-tier="Semi-Skilled"
-                                class="tier-tab-btn p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition cursor-pointer">
-                                <div class="flex items-center justify-between mb-1">
-                                    <span class="font-bold text-slate-900 text-sm">Semi-Skilled</span>
-                                    <i data-lucide="wrench" class="w-4 h-4 text-slate-400"></i>
+                            <!-- Searchable Combobox Trigger Input -->
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                    <i data-lucide="search" class="w-4 h-4"></i>
                                 </div>
-                                <p class="text-xs text-slate-600 leading-relaxed">Vocational trades, driving, clerical, retail, hospitality &amp; operations.</p>
-                            </button>
+                                <input type="text" id="roleSearchInput" autocomplete="off"
+                                    placeholder="Type to search 108 roles (e.g., Accountant, Driver, Engineer, Nurse, Manager)..."
+                                    class="w-full pl-10 pr-20 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition">
+                                <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center gap-1">
+                                    <button type="button" id="clearRoleSelectionBtn" class="hidden p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer" title="Clear role">
+                                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                    </button>
+                                    <button type="button" id="toggleRoleDropdownBtn" class="p-1 text-slate-500 hover:text-indigo-600 rounded-lg cursor-pointer" title="Browse all roles">
+                                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
 
-                            <button type="button" data-tier="Non-Skilled"
-                                class="tier-tab-btn p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition cursor-pointer">
-                                <div class="flex items-center justify-between mb-1">
-                                    <span class="font-bold text-slate-900 text-sm">Non-Skilled</span>
-                                    <i data-lucide="users" class="w-4 h-4 text-slate-400"></i>
-                                </div>
-                                <p class="text-xs text-slate-600 leading-relaxed">General labor, cleaning, loading, farm, domestic &amp; support roles.</p>
-                            </button>
+                            <!-- Hidden canonical value input -->
+                            <input type="hidden" id="selectedRoleValue" name="role" value="">
+
+                            <!-- Custom Dropdown List Grouped by Industry (NO Junior/Senior badges shown) -->
+                            <div id="roleDropdownPanel"
+                                class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-2xl z-40 max-h-80 overflow-y-auto role-dropdown-scroll">
+                                <!-- Populated dynamically -->
+                            </div>
+
+                            <p id="roleErrorMsg" class="error-msg hidden text-xs text-rose-600 mt-1.5">Please select a valid job role from the list.</p>
                         </div>
 
-                        <!-- Role Dropdown -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                            <div class="sm:col-span-2">
-                                <label for="jobRole" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    Preferred Role / Position <span class="text-rose-500">*</span>
-                                </label>
-                                <select id="jobRole" name="jobRole" required
-                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition">
-                                    <!-- Dynamically populated -->
-                                </select>
-                                <p class="error-msg hidden text-xs text-rose-600 mt-1">Please select your preferred role or position.</p>
+                        <!-- Selected Role Confirmation Strip (Shows Role & Industry ONLY — NEVER Junior/Senior tier) -->
+                        <div id="selectedRoleConfirmation" class="hidden rounded-xl bg-emerald-50/80 border border-emerald-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-emerald-700 font-semibold" id="selectedRoleIndustry">Industry</p>
+                                    <p class="text-sm font-bold text-slate-900" id="selectedRoleTitle">Role Title</p>
+                                </div>
                             </div>
-
-                            <!-- Custom Role Input -->
-                            <div id="customRoleWrapper" class="sm:col-span-2 hidden">
-                                <label for="customRoleInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    Specify Your Role / Position <span class="text-rose-500">*</span>
-                                </label>
-                                <input type="text" id="customRoleInput" name="customRoleInput"
-                                    placeholder="Type the exact position you are applying for..."
-                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition">
-                                <p class="error-msg hidden text-xs text-rose-600 mt-1">Please specify your custom role or position.</p>
-                            </div>
+                            <span id="selectedRoleFeeTag" class="px-3 py-1 rounded-full bg-white border border-emerald-300 text-emerald-800 text-xs font-extrabold shadow-2xs">
+                                Fee: GHS 150.00
+                            </span>
                         </div>
                     </div>
                 </div>
 
-                <!-- SECTION 2: PERSONAL INFORMATION -->
+                <!-- SECTION 2: PERSONAL & LOCATION INFORMATION -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center gap-2.5">
                         <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">2</span>
-                        <h3 class="font-bold text-slate-800 text-base">Personal Information</h3>
+                        <h3 class="font-bold text-slate-800 text-base">Personal &amp; Contact Information</h3>
                     </div>
 
                     <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -391,43 +400,28 @@
                         <!-- Phone Number -->
                         <div>
                             <label for="phone" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                Phone Number <span class="text-rose-500">*</span>
+                                Phone Number (Ghana Format) <span class="text-rose-500">*</span>
                             </label>
                             <input type="tel" id="phone" name="phone" required
-                                placeholder="e.g., 024 XXX XXXX"
+                                placeholder="e.g., 024 123 4567 or +233 24 123 4567"
                                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition">
                             <p class="error-msg hidden text-xs text-rose-600 mt-1">Please enter a valid phone number (at least 9 digits).</p>
                         </div>
 
-                        <!-- Gender -->
-                        <div>
-                            <label for="gender" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                Gender <span class="text-rose-500">*</span>
+                        <!-- Residential City / Region -->
+                        <div class="sm:col-span-2">
+                            <label for="cityRegion" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Residential City / Region <span class="text-rose-500">*</span>
                             </label>
-                            <select id="gender" name="gender" required
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition">
-                                <option value="">Select gender...</option>
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
-                                <option value="Prefer not to say">Prefer not to say</option>
-                            </select>
-                            <p class="error-msg hidden text-xs text-rose-600 mt-1">Please select your gender.</p>
-                        </div>
-
-                        <!-- Age -->
-                        <div>
-                            <label for="age" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                Age (16 - 75) <span class="text-rose-500">*</span>
-                            </label>
-                            <input type="number" id="age" name="age" min="16" max="75" required
-                                placeholder="e.g., 26"
+                            <input type="text" id="cityRegion" name="cityRegion" required
+                                placeholder="e.g., Tema, Greater Accra Region / Kumasi, Ashanti Region"
                                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition">
-                            <p class="error-msg hidden text-xs text-rose-600 mt-1">Age must be between 16 and 75.</p>
+                            <p class="error-msg hidden text-xs text-rose-600 mt-1">Please enter your residential city or region.</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- SECTION 3: QUALIFICATIONS, EXPERIENCE & OPTIONAL CV -->
+                <!-- SECTION 3: QUALIFICATIONS, EXPERIENCE, NOTES & CV -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center gap-2.5">
                         <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">3</span>
@@ -435,24 +429,24 @@
                     </div>
 
                     <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <!-- Highest Qualification -->
+                        <!-- Highest Educational Qualification -->
                         <div>
                             <label for="qualification" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                Highest Qualification <span class="text-rose-500">*</span>
+                                Highest Educational Qualification <span class="text-rose-500">*</span>
                             </label>
                             <select id="qualification" name="qualification" required
                                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition">
                                 <option value="">Select highest qualification...</option>
-                                <option value="No Formal Education">No Formal Education</option>
                                 <option value="BECE / Basic Education">BECE / Basic Education</option>
                                 <option value="WASSCE / SSSCE / O-Level">WASSCE / SSSCE / O-Level</option>
                                 <option value="Vocational / Technical Certificate (NVTI)">Vocational / Technical Certificate (NVTI)</option>
                                 <option value="Diploma / HND">Diploma / HND</option>
                                 <option value="Bachelor's Degree">Bachelor's Degree</option>
+                                <option value="Postgraduate Diploma / Professional Cert">Postgraduate Diploma / Professional Cert</option>
                                 <option value="Master's Degree">Master's Degree</option>
                                 <option value="Doctorate (PhD)">Doctorate (PhD)</option>
                             </select>
-                            <p class="error-msg hidden text-xs text-rose-600 mt-1">Please select your highest qualification.</p>
+                            <p class="error-msg hidden text-xs text-rose-600 mt-1">Please select your highest educational qualification.</p>
                         </div>
 
                         <!-- Years of Experience -->
@@ -463,14 +457,27 @@
                             <input type="number" id="experience" name="experience" min="0" max="50" required
                                 placeholder="e.g., 3"
                                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition">
-                            <p class="error-msg hidden text-xs text-rose-600 mt-1">Enter years of experience between 0 and 50.</p>
+                            <p class="error-msg hidden text-xs text-rose-600 mt-1">Please enter valid years of experience (0 to 50).</p>
                         </div>
 
-                        <!-- Optional CV Upload -->
+                        <!-- Additional Notes / Cover Summary -->
+                        <div class="sm:col-span-2">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="coverSummary" class="block text-sm font-semibold text-slate-700">
+                                    Additional Notes / Cover Summary
+                                </label>
+                                <span class="text-xs font-medium text-slate-400">Optional</span>
+                            </div>
+                            <textarea id="coverSummary" name="coverSummary" rows="3"
+                                placeholder="Briefly highlight your key skills, certifications, availability, or relevant work experience..."
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition"></textarea>
+                        </div>
+
+                        <!-- CV / Resume File Attachment -->
                         <div class="sm:col-span-2">
                             <div class="flex items-center justify-between mb-1.5">
                                 <label for="cvUpload" class="block text-sm font-semibold text-slate-700">
-                                    Import CV / Resume
+                                    Attach CV / Resume
                                 </label>
                                 <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Optional</span>
                             </div>
@@ -510,22 +517,22 @@
                     </div>
                 </div>
 
-                <!-- SECTION 4: PAYMENT SUMMARY & SUBMIT -->
+                <!-- SECTION 4: DYNAMIC FEE SUMMARY, TERMS & PAYSTACK SUBMIT -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center gap-2.5">
                         <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">4</span>
-                        <h3 class="font-bold text-slate-800 text-base">Application Form Fee Payment</h3>
+                        <h3 class="font-bold text-slate-800 text-base">Application Processing Fee &amp; Submission</h3>
                     </div>
 
                     <div class="p-6 space-y-5">
+                        <!-- Dynamic Fee Banner -->
                         <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div>
-                                <p class="text-xs uppercase tracking-wider text-indigo-300 font-bold">Item: Application Form Fee</p>
+                                <p class="text-xs uppercase tracking-wider text-indigo-300 font-bold">Application Processing Fee</p>
                                 <div class="flex items-baseline gap-2 mt-1">
-                                    <span class="text-3xl font-extrabold tracking-tight">GHS 101.00</span>
-                                    <span class="text-xs text-emerald-400 font-medium">One-time fee</span>
+                                    <span id="summaryFeeAmount" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Select a role to view application fee</span>
                                 </div>
-                                <p class="text-xs text-slate-300 mt-1.5">Secured by Paystack &bull; Syncs immediately to CareerConnect Cloud.</p>
+                                <p id="summaryFeeSubtext" class="text-xs text-slate-300 mt-1.5">Choose your desired job role in Section 1 to calculate your exact processing fee.</p>
                             </div>
 
                             <div class="flex flex-col gap-2 shrink-0">
@@ -540,10 +547,23 @@
                             </div>
                         </div>
 
+                        <!-- Mandatory Terms & Conditions Checkbox (Exact required wording) -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <label class="flex items-start gap-3 cursor-pointer select-none">
+                                <input type="checkbox" id="termsCheckbox"
+                                    class="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                                <span class="text-xs sm:text-sm font-medium text-slate-800">
+                                    I have read and accept the <button type="button" id="inlineTermsLink" class="text-indigo-600 hover:text-indigo-800 font-bold underline cursor-pointer">terms and conditions</button>.
+                                </span>
+                            </label>
+                            <p id="termsErrorMsg" class="hidden text-xs text-rose-600 mt-2 pl-7">You must read and accept the terms and conditions before proceeding to payment.</p>
+                        </div>
+
+                        <!-- Submit & Pay Button -->
                         <button type="submit" id="payAndSubmitBtn"
                             class="w-full py-4 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2.5 cursor-pointer">
                             <i data-lucide="lock" class="w-5 h-5"></i>
-                            <span>Pay GHS 101.00 &amp; Submit Application</span>
+                            <span id="payBtnText">Select a Role to Proceed to Payment</span>
                         </button>
                     </div>
                 </div>
@@ -558,7 +578,7 @@
                         <i data-lucide="check-circle-2" class="w-8 h-8 text-white"></i>
                     </div>
                     <h2 class="text-2xl font-extrabold tracking-tight">Payment &amp; Application Confirmed!</h2>
-                    <p class="text-emerald-100 text-sm mt-1">Your GHS 101.00 Application Form Fee has been received and synced to our cloud database.</p>
+                    <p id="recSubtitle" class="text-emerald-100 text-sm mt-1">Your Application Processing Fee has been received and synced to CareerConnect Cloud.</p>
                 </div>
 
                 <!-- Transaction Metadata Strip -->
@@ -573,21 +593,25 @@
                     </div>
                     <div>
                         <span class="text-slate-400 block uppercase font-semibold">Amount Paid</span>
-                        <span id="recAmount" class="font-bold text-emerald-700 mt-0.5 block">GHS 101.00</span>
+                        <span id="recAmount" class="font-bold text-emerald-700 mt-0.5 block">GHS 150.00</span>
                     </div>
                     <div>
-                        <span class="text-slate-400 block uppercase font-semibold">Payment Mode</span>
-                        <span id="recMode" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 mt-0.5">Live</span>
+                        <span class="text-slate-400 block uppercase font-semibold">Status</span>
+                        <span id="recStatus" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 mt-0.5">Paid</span>
                     </div>
                 </div>
 
-                <!-- Applicant Summary -->
+                <!-- Applicant Summary (NO Junior/Senior tier badge shown on applicant receipt) -->
                 <div class="p-6 space-y-4">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 pb-2">Applicant Summary</h3>
                     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
                         <div>
                             <dt class="text-slate-500 text-xs">Full Name</dt>
                             <dd id="recName" class="font-semibold text-slate-900 mt-0.5">-</dd>
+                        </div>
+                        <div>
+                            <dt class="text-slate-500 text-xs">Desired Job Role</dt>
+                            <dd id="recRole" class="font-bold text-indigo-700 mt-0.5">-</dd>
                         </div>
                         <div>
                             <dt class="text-slate-500 text-xs">Email Address</dt>
@@ -598,24 +622,12 @@
                             <dd id="recPhone" class="font-semibold text-slate-900 mt-0.5">-</dd>
                         </div>
                         <div>
-                            <dt class="text-slate-500 text-xs">Gender &amp; Age</dt>
-                            <dd id="recGenderAge" class="font-semibold text-slate-900 mt-0.5">-</dd>
+                            <dt class="text-slate-500 text-xs">Residential City / Region</dt>
+                            <dd id="recCity" class="font-semibold text-slate-900 mt-0.5">-</dd>
                         </div>
                         <div>
-                            <dt class="text-slate-500 text-xs">Skill Category</dt>
-                            <dd id="recCategory" class="font-bold text-indigo-700 mt-0.5">-</dd>
-                        </div>
-                        <div>
-                            <dt class="text-slate-500 text-xs">Preferred Role / Position</dt>
-                            <dd id="recRole" class="font-semibold text-slate-900 mt-0.5">-</dd>
-                        </div>
-                        <div>
-                            <dt class="text-slate-500 text-xs">Highest Qualification</dt>
-                            <dd id="recQual" class="font-semibold text-slate-900 mt-0.5">-</dd>
-                        </div>
-                        <div>
-                            <dt class="text-slate-500 text-xs">Years of Experience</dt>
-                            <dd id="recExp" class="font-semibold text-slate-900 mt-0.5">-</dd>
+                            <dt class="text-slate-500 text-xs">Highest Qualification &amp; Experience</dt>
+                            <dd id="recQualExp" class="font-semibold text-slate-900 mt-0.5">-</dd>
                         </div>
                         <div class="sm:col-span-2">
                             <dt class="text-slate-500 text-xs">CV / Resume File</dt>
@@ -624,13 +636,13 @@
                     </dl>
 
                     <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                        <strong>Success Fee Notice:</strong> As acknowledged in the Terms &amp; Conditions, a post-placement Success Fee will apply upon securing a job offer (terms to be formally communicated prior to final offer acceptance).
+                        <strong>Post-Placement Success Fee Policy:</strong> As accepted in the Terms &amp; Conditions, a mandatory post-placement Success Fee applies upon securing a job placement and accepting an offer (exact terms to be formally communicated prior to final offer acceptance).
                     </div>
                 </div>
 
                 <!-- Receipt Footer Actions -->
                 <div class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3 no-print">
-                    <button type="button" onclick="window.print()"
+                    <button type="button" id="printReceiptBtn"
                         class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
                         <i data-lucide="printer" class="w-4 h-4"></i>
                         <span>Print Receipt</span>
@@ -649,7 +661,7 @@
     <!-- Footer -->
     <footer class="border-t border-slate-200 bg-white mt-auto no-print">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p>&copy; <span id="currentYear"></span> CareerConnect Job Application Portal. All rights reserved.</p>
+            <p>&copy; <span id="currentYear"></span> CareerConnect Ghana (<code class="font-mono text-slate-600">index.html</code>). All rights reserved.</p>
             <div class="flex items-center gap-4">
                 <button type="button" id="footerTermsBtn" class="hover:text-indigo-600 underline cursor-pointer">Terms &amp; Conditions</button>
                 <a href="developer.html" class="hover:text-indigo-600 underline">Developer Portal</a>
@@ -657,25 +669,33 @@
         </div>
     </footer>
 
-    <script>
-        /**
-         * ============================================================================
-         * 1. PAYSTACK CONFIGURATION
-         * Replace the placeholder below with your actual Paystack Public Key
-         * (pk_test_... for Paystack Test Mode or pk_live_... for Live payments)
-         * from your Paystack Dashboard -> Settings -> API Keys & Webhooks.
-         * While the placeholder key is present, the built-in Paystack Test Mode
-         * simulator will open so you can test end-to-end saving to Firebase.
-         * ============================================================================
-         */
-        const DEFAULT_PAYSTACK_PUBLIC_KEY = 'pk_live_22e1fac940a806a6e9c68d1679bcaf2f2fd9953e';
-        const APPLICATION_FEE_GHS = 101;
-        const APPLICATION_FEE_PESEWAS = APPLICATION_FEE_GHS * 100; // 10100 pesewas
+    <!-- ===================================================================== -->
+    <!-- FIREBASE v10 MODULAR SDK & PORTAL LOGIC                               -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getDatabase,
+            ref,
+            push,
+            set,
+            onValue
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
         /**
-         * ============================================================================
-         * 2. FIREBASE REALTIME DATABASE CONFIGURATION
-         * ============================================================================
+         * ====================================================================
+         * 1. PAYSTACK CONFIGURATION
+         * Replace DEFAULT_PAYSTACK_PUBLIC_KEY with your live or test Paystack
+         * public key (pk_test_... or pk_live_...). While the placeholder key
+         * is active, the built-in Paystack Test Mode simulator runs.
+         * ====================================================================
+         */
+        const DEFAULT_PAYSTACK_PUBLIC_KEY = "pk_live_22e1fac940a806a6e9c68d1679bcaf2f2fd9953e;
+
+        /**
+         * ====================================================================
+         * 2. FIREBASE REALTIME DATABASE INITIALIZATION
+         * ====================================================================
          */
         const firebaseConfig = {
             apiKey: "AIzaSyAyT_D91cuoIpUFDe8m5bBMgbwQGUVOWT0",
@@ -687,119 +707,203 @@
             appId: "1:64775056550:web:1af1fcaa5a2a3203509867"
         };
 
-        let db = null;
-        let isCloudOnline = false;
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
 
-        try {
-            if (!firebase.apps.length) {
-                firebase.initializeApp(firebaseConfig);
-            }
-            db = firebase.database();
+        // Monitor Real-Time Connection Status
+        const cloudStatusDot = document.getElementById('cloudStatusDot');
+        const cloudStatusText = document.getElementById('cloudStatusText');
 
-            // Monitor real-time Firebase connection status
-            const connectedRef = db.ref('.info/connected');
-            connectedRef.on('value', (snap) => {
-                isCloudOnline = snap.val() === true;
-                updateCloudStatusUI(isCloudOnline);
-            });
-        } catch (err) {
-            console.error('Firebase initialization failed:', err);
-            updateCloudStatusUI(false, 'Cloud Offline');
-        }
-
-        function updateCloudStatusUI(connected, customLabel) {
-            const dot = document.getElementById('cloudStatusDot');
-            const text = document.getElementById('cloudStatusText');
-            if (!dot || !text) return;
-
-            if (connected) {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                text.textContent = 'Cloud Synced';
-                text.className = 'text-emerald-300';
+        onValue(ref(db, '.info/connected'), (snap) => {
+            if (snap.val() === true) {
+                cloudStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                cloudStatusText.textContent = 'Cloud Synced';
+                cloudStatusText.className = 'text-emerald-300';
             } else {
-                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-                text.textContent = customLabel || 'Offline (Will Retry)';
-                text.className = 'text-amber-300';
+                cloudStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                cloudStatusText.textContent = 'Offline';
+                cloudStatusText.className = 'text-amber-300';
             }
-        }
+        }, () => {
+            cloudStatusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+            cloudStatusText.textContent = 'Offline';
+            cloudStatusText.className = 'text-rose-300';
+        });
 
         /**
-         * ============================================================================
-         * 3. WORKPLACE ROLES BY SKILL CLASSIFICATION
-         * ============================================================================
+         * ====================================================================
+         * 3. COMPREHENSIVE 108-ROLE CATALOG (JUNIOR: GHS 150 | SENIOR: GHS 250)
+         * CRITICAL: tier ("Junior Position" | "Senior Position") is NEVER shown
+         * in the applicant UI, only transmitted silently to Firebase.
+         * ====================================================================
          */
-        const ROLES_BY_TIER = {
-            'Skilled': [
-                'Software Developer / Engineer',
-                'IT Support / Network Administrator',
-                'Accountant / Financial Analyst',
-                'Civil / Mechanical / Electrical Engineer',
-                'Registered Nurse / Midwife',
-                'Medical Doctor / Pharmacist',
-                'Laboratory Technician',
-                'Teacher / Lecturer',
-                'Human Resources Manager',
-                'Project Manager',
-                'Digital Marketer / Graphic Designer',
-                'Legal Officer / Paralegal',
-                'Procurement & Logistics Officer',
-                'Architect / Quantity Surveyor',
-                'Clearing & Forwarding / Customs Officer',
-                'Bank / Credit Officer',
-                'Chef / Executive Cook',
-                'Other (Specify Role)'
-            ],
-            'Semi-Skilled': [
-                'Commercial / Delivery Driver',
-                'Forklift / Heavy Equipment Operator',
-                'Auto Mechanic / Electrician',
-                'Plumber / Pipefitter',
-                'Welder / Fabricator',
-                'Carpenter / Mason / Tiler',
-                'Tailor / Seamstress',
-                'Hairdresser / Barber / Cosmetologist',
-                'Receptionist / Front Desk Officer',
-                'Administrative / Office Assistant',
-                'Sales Representative / Shop Attendant',
-                'Cashier / Teller',
-                'Warehouse / Storekeeper',
-                'Waiter / Waitress / Bartender',
-                'Hotel Housekeeper',
-                'Security Supervisor / Guard',
-                'Call Center / Customer Service Agent',
-                'Machine Operator',
-                'Other (Specify Role)'
-            ],
-            'Non-Skilled': [
-                'General Laborer / Construction Helper',
-                'Cleaner / Janitor',
-                'Office Messenger / Errand Runner',
-                'Packaging / Factory Hand',
-                'Loading & Offloading Assistant',
-                'Farm / Agricultural Worker',
-                'Laundry Attendant',
-                'Kitchen Assistant / Dishwasher',
-                'Car Wash Attendant',
-                'Watchman / Gatekeeper',
-                'Groundsman / Gardener',
-                'Domestic Helper / Caregiver Assistant',
-                'Street / Waste Management Worker',
-                'Other (Specify Role)'
-            ]
-        };
+        const ROLE_CATALOG = [
+            // --- Corporate & Administration (10 Roles: 5 Junior, 5 Senior) ---
+            { title: "Administrative Assistant", industry: "Corporate & Administration", tier: "Junior Position", fee: 150 },
+            { title: "Front Desk Receptionist", industry: "Corporate & Administration", tier: "Junior Position", fee: 150 },
+            { title: "Office Clerk & Records Officer", industry: "Corporate & Administration", tier: "Junior Position", fee: 150 },
+            { title: "Data Entry & Documentation Officer", industry: "Corporate & Administration", tier: "Junior Position", fee: 150 },
+            { title: "Executive Personal Assistant", industry: "Corporate & Administration", tier: "Junior Position", fee: 150 },
+            { title: "Operations Manager", industry: "Corporate & Administration", tier: "Senior Position", fee: 250 },
+            { title: "Chief Operating Officer (COO)", industry: "Corporate & Administration", tier: "Senior Position", fee: 250 },
+            { title: "Corporate Strategy & Planning Lead", industry: "Corporate & Administration", tier: "Senior Position", fee: 250 },
+            { title: "General Manager", industry: "Corporate & Administration", tier: "Senior Position", fee: 250 },
+            { title: "Facilities & Estate Manager", industry: "Corporate & Administration", tier: "Senior Position", fee: 250 },
 
-        // Application State
-        let activeTier = 'Skilled';
+            // --- Finance, Accounting & Banking (10 Roles: 5 Junior, 5 Senior) ---
+            { title: "Accounts Clerk / Bookkeeper", industry: "Finance, Accounting & Banking", tier: "Junior Position", fee: 150 },
+            { title: "Bank Teller / Customer Service Representative", industry: "Finance, Accounting & Banking", tier: "Junior Position", fee: 150 },
+            { title: "Credit & Loan Recovery Officer", industry: "Finance, Accounting & Banking", tier: "Junior Position", fee: 150 },
+            { title: "Payroll & Billing Assistant", industry: "Finance, Accounting & Banking", tier: "Junior Position", fee: 150 },
+            { title: "Audit Trainee / Associate", industry: "Finance, Accounting & Banking", tier: "Junior Position", fee: 150 },
+            { title: "Chartered Accountant / Financial Controller", industry: "Finance, Accounting & Banking", tier: "Senior Position", fee: 250 },
+            { title: "Finance Manager", industry: "Finance, Accounting & Banking", tier: "Senior Position", fee: 250 },
+            { title: "Internal Audit & Risk Manager", industry: "Finance, Accounting & Banking", tier: "Senior Position", fee: 250 },
+            { title: "Investment & Treasury Manager", industry: "Finance, Accounting & Banking", tier: "Senior Position", fee: 250 },
+            { title: "Branch Banking Manager", industry: "Finance, Accounting & Banking", tier: "Senior Position", fee: 250 },
+
+            // --- Information Technology & Software (10 Roles: 5 Junior, 5 Senior) ---
+            { title: "IT Helpdesk & Desktop Support Technician", industry: "IT, Software & Telecoms", tier: "Junior Position", fee: 150 },
+            { title: "Frontend Web Developer", industry: "IT, Software & Telecoms", tier: "Junior Position", fee: 150 },
+            { title: "Backend Software Developer", industry: "IT, Software & Telecoms", tier: "Junior Position", fee: 150 },
+            { title: "QA Software Tester", industry: "IT, Software & Telecoms", tier: "Junior Position", fee: 150 },
+            { title: "Network & Telecoms Field Technician", industry: "IT, Software & Telecoms", tier: "Junior Position", fee: 150 },
+            { title: "Lead Software Architect", industry: "IT, Software & Telecoms", tier: "Senior Position", fee: 250 },
+            { title: "DevOps & Cloud Infrastructure Engineer", industry: "IT, Software & Telecoms", tier: "Senior Position", fee: 250 },
+            { title: "Cybersecurity & Information Security Lead", industry: "IT, Software & Telecoms", tier: "Senior Position", fee: 250 },
+            { title: "IT Systems & Infrastructure Manager", industry: "IT, Software & Telecoms", tier: "Senior Position", fee: 250 },
+            { title: "Product Manager (Digital & FinTech)", industry: "IT, Software & Telecoms", tier: "Senior Position", fee: 250 },
+
+            // --- Engineering, Mining & Construction (10 Roles: 5 Junior, 5 Senior) ---
+            { title: "Site Supervisor / Clerk of Works", industry: "Engineering, Mining & Construction", tier: "Junior Position", fee: 150 },
+            { title: "CAD Draughtsman & Survey Assistant", industry: "Engineering, Mining & Construction", tier: "Junior Position", fee: 150 },
+            { title: "Graduate Civil / Structural Engineer", industry: "Engineering, Mining & Construction", tier: "Junior Position", fee: 150 },
+            { title: "Electrical Maintenance Technician", industry: "Engineering, Mining & Construction", tier: "Junior Position", fee: 150 },
+            { title: "Mechanical & Plant Technician", industry: "Engineering, Mining & Construction", tier: "Junior Position", fee: 150 },
+            { title: "Principal Civil & Structural Engineer", industry: "Engineering, Mining & Construction", tier: "Senior Position", fee: 250 },
+            { title: "Construction Project Manager", industry: "Engineering, Mining & Construction", tier: "Senior Position", fee: 250 },
+            { title: "Lead Electrical & Power Systems Engineer", industry: "Engineering, Mining & Construction", tier: "Senior Position", fee: 250 },
+            { title: "Principal Quantity Surveyor", industry: "Engineering, Mining & Construction", tier: "Senior Position", fee: 250 },
+            { title: "Health, Safety & Environment (HSE) Manager", industry: "Engineering, Mining & Construction", tier: "Senior Position", fee: 250 },
+
+            // --- Logistics, Supply Chain & Port Operations (10 Roles: 5 Junior, 5 Senior) ---
+            { title: "Warehouse & Inventory Clerk", industry: "Logistics, Supply Chain & Ports", tier: "Junior Position", fee: 150 },
+            { title: "Dispatch & Fleet Coordinator", industry: "Logistics, Supply Chain & Ports", tier: "Junior Position", fee: 150 },
+            { title: "Customs Clearing & Forwarding Officer", industry: "Logistics, Supply Chain & Ports", tier: "Junior Position", fee: 150 },
+            { title: "Procurement Assistant", industry: "Logistics, Supply Chain & Ports", tier: "Junior Position", fee: 150 },
+            { title: "Storekeeper & Stock Controller", industry: "Logistics, Supply Chain & Ports", tier: "Junior Position", fee: 150 },
+            { title: "Supply Chain & Logistics Manager", industry: "Logistics, Supply Chain & Ports", tier: "Senior Position", fee: 250 },
+            { title: "Head of Procurement & Contracts", industry: "Logistics, Supply Chain & Ports", tier: "Senior Position", fee: 250 },
+            { title: "Port & Maritime Operations Manager", industry: "Logistics, Supply Chain & Ports", tier: "Senior Position", fee: 250 },
+            { title: "Fleet & Transport Operations Director", industry: "Logistics, Supply Chain & Ports", tier: "Senior Position", fee: 250 },
+            { title: "Warehouse & Distribution Center Manager", industry: "Logistics, Supply Chain & Ports", tier: "Senior Position", fee: 250 },
+
+            // --- Healthcare & Pharmaceuticals (10 Roles: 5 Junior, 5 Senior) ---
+            { title: "Staff Nurse / Enrolled Nurse", industry: "Healthcare & Pharmaceuticals", tier: "Junior Position", fee: 150 },
+            { title: "Midwife", industry: "Healthcare & Pharmaceuticals", tier: "Junior Position", fee: 150 },
+            { title: "Pharmacy Technician / Dispensing Assistant", industry: "Healthcare & Pharmaceuticals", tier: "Junior Position", fee: 150 },
+            { title: "Medical Laboratory Technician", industry: "Healthcare & Pharmaceuticals", tier: "Junior Position", fee: 150 },
+            { title: "Health Records & Billing Officer", industry: "Healthcare & Pharmaceuticals", tier: "Junior Position", fee: 150 },
+            { title: "Medical Officer / Physician", industry: "Healthcare & Pharmaceuticals", tier: "Senior Position", fee: 250 },
+            { title: "Superintendent Pharmacist", industry: "Healthcare & Pharmaceuticals", tier: "Senior Position", fee: 250 },
+            { title: "Hospital Matron / Director of Nursing", industry: "Healthcare & Pharmaceuticals", tier: "Senior Position", fee: 250 },
+            { title: "Clinical Laboratory Manager", industry: "Healthcare & Pharmaceuticals", tier: "Senior Position", fee: 250 },
+            { title: "Hospital & Healthcare Administrator", industry: "Healthcare & Pharmaceuticals", tier: "Senior Position", fee: 250 },
+
+            // --- Sales, Marketing & Media (10 Roles: 5 Junior, 5 Senior) ---
+            { title: "Field Sales Executive", industry: "Sales, Marketing & Media", tier: "Junior Position", fee: 150 },
+            { title: "Digital Marketing & Social Media Officer", industry: "Sales, Marketing & Media", tier: "Junior Position", fee: 150 },
+            { title: "Graphic Designer & Content Creator", industry: "Sales, Marketing & Media", tier: "Junior Position", fee: 150 },
+            { title: "Call Center & Customer Care Agent", industry: "Sales, Marketing & Media", tier: "Junior Position", fee: 150 },
+            { title: "Brand Promoter & Merchandiser", industry: "Sales, Marketing & Media", tier: "Junior Position", fee: 150 },
+            { title: "Sales & Business Development Manager", industry: "Sales, Marketing & Media", tier: "Senior Position", fee: 250 },
+            { title: "Head of Marketing & Brand Strategy", industry: "Sales, Marketing & Media", tier: "Senior Position", fee: 250 },
+            { title: "Public Relations & Corporate Communications Lead", industry: "Sales, Marketing & Media", tier: "Senior Position", fee: 250 },
+            { title: "Regional Commercial Manager", industry: "Sales, Marketing & Media", tier: "Senior Position", fee: 250 },
+            { title: "Customer Experience Director", industry: "Sales, Marketing & Media", tier: "Senior Position", fee: 250 },
+
+            // --- Human Resources & Legal (10 Roles: 5 Junior, 5 Senior) ---
+            { title: "HR & Recruitment Assistant", industry: "Human Resources & Legal", tier: "Junior Position", fee: 150 },
+            { title: "Training & Welfare Coordinator", industry: "Human Resources & Legal", tier: "Junior Position", fee: 150 },
+            { title: "Paralegal & Legal Clerk", industry: "Human Resources & Legal", tier: "Junior Position", fee: 150 },
+            { title: "Compliance & Licensing Assistant", industry: "Human Resources & Legal", tier: "Junior Position", fee: 150 },
+            { title: "Industrial Relations Officer", industry: "Human Resources & Legal", tier: "Junior Position", fee: 150 },
+            { title: "Human Resources Manager", industry: "Human Resources & Legal", tier: "Senior Position", fee: 250 },
+            { title: "Head of Talent Acquisition & People", industry: "Human Resources & Legal", tier: "Senior Position", fee: 250 },
+            { title: "Corporate Legal Counsel", industry: "Human Resources & Legal", tier: "Senior Position", fee: 250 },
+            { title: "Company Secretary & Governance Lead", industry: "Human Resources & Legal", tier: "Senior Position", fee: 250 },
+            { title: "Regulatory Compliance Manager", industry: "Human Resources & Legal", tier: "Senior Position", fee: 250 },
+
+            // --- Hospitality, Tourism & Retail (10 Roles: 5 Junior, 5 Senior) ---
+            { title: "Hotel Front Office & Guest Agent", industry: "Hospitality, Tourism & Retail", tier: "Junior Position", fee: 150 },
+            { title: "Restaurant Waiter / Waitress", industry: "Hospitality, Tourism & Retail", tier: "Junior Position", fee: 150 },
+            { title: "Retail Shop Cashier & Sales Associate", industry: "Hospitality, Tourism & Retail", tier: "Junior Position", fee: 150 },
+            { title: "Housekeeping & Room Attendant", industry: "Hospitality, Tourism & Retail", tier: "Junior Position", fee: 150 },
+            { title: "Commis Chef & Kitchen Assistant", industry: "Hospitality, Tourism & Retail", tier: "Junior Position", fee: 150 },
+            { title: "Hotel General Manager", industry: "Hospitality, Tourism & Retail", tier: "Senior Position", fee: 250 },
+            { title: "Executive Head Chef", industry: "Hospitality, Tourism & Retail", tier: "Senior Position", fee: 250 },
+            { title: "Food & Beverage Manager", industry: "Hospitality, Tourism & Retail", tier: "Senior Position", fee: 250 },
+            { title: "Supermarket & Retail Branch Manager", industry: "Hospitality, Tourism & Retail", tier: "Senior Position", fee: 250 },
+            { title: "Events & Banqueting Manager", industry: "Hospitality, Tourism & Retail", tier: "Senior Position", fee: 250 },
+
+            // --- Education & Training (8 Roles: 4 Junior, 4 Senior) ---
+            { title: "Primary & JHS Classroom Teacher", industry: "Education & Training", tier: "Junior Position", fee: 150 },
+            { title: "SHS Subject Teacher", industry: "Education & Training", tier: "Junior Position", fee: 150 },
+            { title: "Early Childhood & Montessori Facilitator", industry: "Education & Training", tier: "Junior Position", fee: 150 },
+            { title: "ICT & Lab Instructor", industry: "Education & Training", tier: "Junior Position", fee: 150 },
+            { title: "School Principal / Headmaster", industry: "Education & Training", tier: "Senior Position", fee: 250 },
+            { title: "Academic Dean / Director of Studies", industry: "Education & Training", tier: "Senior Position", fee: 250 },
+            { title: "University Lecturer", industry: "Education & Training", tier: "Senior Position", fee: 250 },
+            { title: "Corporate Learning & Development Manager", industry: "Education & Training", tier: "Senior Position", fee: 250 },
+
+            // --- Trades, Transport & Field Operations (10 Roles: 8 Junior, 2 Senior) ---
+            { title: "Commercial & Executive Driver", industry: "Trades, Transport & Operations", tier: "Junior Position", fee: 150 },
+            { title: "Heavy-Duty Truck & Trailer Driver", industry: "Trades, Transport & Operations", tier: "Junior Position", fee: 150 },
+            { title: "Forklift & Crane Operator", industry: "Trades, Transport & Operations", tier: "Junior Position", fee: 150 },
+            { title: "Auto Mechanic & Diagnostic Technician", industry: "Trades, Transport & Operations", tier: "Junior Position", fee: 150 },
+            { title: "Plumber & Pipefitter", industry: "Trades, Transport & Operations", tier: "Junior Position", fee: 150 },
+            { title: "Welder & Steel Fabricator", industry: "Trades, Transport & Operations", tier: "Junior Position", fee: 150 },
+            { title: "Corporate Security Guard & Access Officer", industry: "Trades, Transport & Operations", tier: "Junior Position", fee: 150 },
+            { title: "Factory Production & Packaging Operator", industry: "Trades, Transport & Operations", tier: "Junior Position", fee: 150 },
+            { title: "Factory Plant & Production Manager", industry: "Trades, Transport & Operations", tier: "Senior Position", fee: 250 },
+            { title: "Chief Security & Loss Prevention Manager", industry: "Trades, Transport & Operations", tier: "Senior Position", fee: 250 }
+        ];
+
+        // Quick lookup map by exact role title
+        const ROLE_MAP = new Map(ROLE_CATALOG.map((item) => [item.title, item]));
+
+        /**
+         * ====================================================================
+         * 4. APPLICATION STATE & DOM REFERENCES
+         * ====================================================================
+         */
+        let selectedRoleObj = null;
         let selectedCvFile = null;
-        let pendingApplicant = null;
+        let pendingSubmission = null;
         let toastTimeout = null;
 
-        // DOM Elements
+        const roleSearchInput = document.getElementById('roleSearchInput');
+        const selectedRoleValue = document.getElementById('selectedRoleValue');
+        const roleDropdownPanel = document.getElementById('roleDropdownPanel');
+        const clearRoleSelectionBtn = document.getElementById('clearRoleSelectionBtn');
+        const toggleRoleDropdownBtn = document.getElementById('toggleRoleDropdownBtn');
+        const roleErrorMsg = document.getElementById('roleErrorMsg');
+
+        const selectedRoleConfirmation = document.getElementById('selectedRoleConfirmation');
+        const selectedRoleIndustry = document.getElementById('selectedRoleIndustry');
+        const selectedRoleTitle = document.getElementById('selectedRoleTitle');
+        const selectedRoleFeeTag = document.getElementById('selectedRoleFeeTag');
+
+        const headerFeeBadge = document.getElementById('headerFeeBadge');
+        const headerFeeText = document.getElementById('headerFeeText');
+        const summaryFeeAmount = document.getElementById('summaryFeeAmount');
+        const summaryFeeSubtext = document.getElementById('summaryFeeSubtext');
+        const payBtnText = document.getElementById('payBtnText');
+
         const termsModal = document.getElementById('termsModal');
-        const agreeTermsCheckbox = document.getElementById('agreeTermsCheckbox');
-        const acceptTermsBtn = document.getElementById('acceptTermsBtn');
-        const reopenTermsBtn = document.getElementById('reopenTermsBtn');
-        const footerTermsBtn = document.getElementById('footerTermsBtn');
+        const termsDynamicFeeParagraph = document.getElementById('termsDynamicFeeParagraph');
+        const termsCheckbox = document.getElementById('termsCheckbox');
+        const termsErrorMsg = document.getElementById('termsErrorMsg');
 
         const testPaystackModal = document.getElementById('testPaystackModal');
         const confirmSimPayBtn = document.getElementById('confirmSimPayBtn');
@@ -809,101 +913,229 @@
         const formSection = document.getElementById('applicationFormSection');
         const receiptSection = document.getElementById('receiptSection');
 
-        const tierTabBtns = document.querySelectorAll('.tier-tab-btn');
-        const activeTierBadge = document.getElementById('activeTierBadge');
-        const jobRoleSelect = document.getElementById('jobRole');
-        const customRoleWrapper = document.getElementById('customRoleWrapper');
-        const customRoleInput = document.getElementById('customRoleInput');
+        /**
+         * ====================================================================
+         * 5. SEARCHABLE ROLE DROPDOWN & DYNAMIC FEE ENGINE
+         * ====================================================================
+         */
+        function renderRoleDropdown(filterText = '') {
+            const q = filterText.trim().toLowerCase();
+            const filtered = q
+                ? ROLE_CATALOG.filter((r) =>
+                    r.title.toLowerCase().includes(q) ||
+                    r.industry.toLowerCase().includes(q)
+                )
+                : ROLE_CATALOG;
 
+            if (filtered.length === 0) {
+                roleDropdownPanel.innerHTML = `
+                    <div class="p-6 text-center text-xs text-slate-500">
+                        No matching roles found for "<strong>${escapeHtml(filterText)}</strong>". Try another keyword.
+                    </div>
+                `;
+                return;
+            }
+
+            // Group by Industry (NO Junior/Senior labels rendered anywhere)
+            const grouped = {};
+            filtered.forEach((item) => {
+                if (!grouped[item.industry]) grouped[item.industry] = [];
+                grouped[item.industry].push(item);
+            });
+
+            let html = '';
+            Object.entries(grouped).forEach(([industry, roles]) => {
+                html += `
+                    <div class="sticky top-0 bg-slate-100/95 backdrop-blur-xs px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200/80">
+                        ${escapeHtml(industry)}
+                    </div>
+                    <div class="divide-y divide-slate-100">
+                `;
+                roles.forEach((role) => {
+                    const isSelected = selectedRoleObj && selectedRoleObj.title === role.title;
+                    html += `
+                        <button type="button" data-role-title="${escapeAttr(role.title)}"
+                            class="role-option-item w-full text-left px-4 py-2.5 text-sm flex items-center justify-between gap-3 hover:bg-indigo-50 transition cursor-pointer ${isSelected ? 'bg-emerald-50 font-bold text-emerald-900' : 'text-slate-800'}">
+                            <span>${escapeHtml(role.title)}</span>
+                            <span class="text-xs font-semibold text-slate-500 shrink-0">GHS ${role.fee}.00</span>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+            });
+
+            roleDropdownPanel.innerHTML = html;
+        }
+
+        function openRoleDropdown() {
+            renderRoleDropdown(
+                selectedRoleObj && roleSearchInput.value === selectedRoleObj.title
+                    ? ''
+                    : roleSearchInput.value
+            );
+            roleDropdownPanel.classList.remove('hidden');
+        }
+
+        function closeRoleDropdown() {
+            roleDropdownPanel.classList.add('hidden');
+        }
+
+        function selectRole(roleObj) {
+            selectedRoleObj = roleObj;
+            selectedRoleValue.value = roleObj.title;
+            roleSearchInput.value = roleObj.title;
+            roleSearchInput.classList.remove('border-rose-500', 'bg-rose-50/40');
+            roleErrorMsg.classList.add('hidden');
+            clearRoleSelectionBtn.classList.remove('hidden');
+            closeRoleDropdown();
+
+            // Update confirmation strip (NO Junior/Senior tier displayed)
+            selectedRoleIndustry.textContent = roleObj.industry;
+            selectedRoleTitle.textContent = roleObj.title;
+            selectedRoleFeeTag.textContent = `Fee: GHS ${roleObj.fee}.00`;
+            selectedRoleConfirmation.classList.remove('hidden');
+
+            // Dynamically update fee across header, summary card, pay button & Terms modal
+            updateDynamicFeeUI(roleObj);
+        }
+
+        function clearRoleSelection() {
+            selectedRoleObj = null;
+            selectedRoleValue.value = '';
+            roleSearchInput.value = '';
+            clearRoleSelectionBtn.classList.add('hidden');
+            selectedRoleConfirmation.classList.add('hidden');
+            updateDynamicFeeUI(null);
+            roleSearchInput.focus();
+        }
+
+        function updateDynamicFeeUI(roleObj) {
+            if (!roleObj) {
+                headerFeeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold';
+                headerFeeText.textContent = 'Select a role to view fee';
+
+                summaryFeeAmount.textContent = 'Select a role to view application fee';
+                summaryFeeAmount.className = 'text-xl sm:text-2xl font-extrabold tracking-tight text-amber-300';
+                summaryFeeSubtext.textContent = 'Choose your desired job role in Section 1 to calculate your exact processing fee.';
+
+                payBtnText.textContent = 'Select a Role to Proceed to Payment';
+
+                termsDynamicFeeParagraph.innerHTML = `
+                    A mandatory, non-refundable <strong>Application Processing Fee</strong> of <strong>GHS 150.00</strong> or <strong>GHS 250.00</strong> (determined automatically by your selected role) is required to register, verify, and process your job application. Payment is collected securely via <strong>Paystack</strong> using Mobile Money (MTN, Telecel, AT) or Debit/Credit Card.
+                `;
+                return;
+            }
+
+            const formattedFee = `GHS ${roleObj.fee}.00`;
+
+            headerFeeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold';
+            headerFeeText.textContent = `Application Fee: ${formattedFee}`;
+
+            summaryFeeAmount.textContent = formattedFee;
+            summaryFeeAmount.className = 'text-3xl font-extrabold tracking-tight text-white';
+            summaryFeeSubtext.textContent = `One-time processing fee for ${roleObj.title} • Secured by Paystack.`;
+
+            payBtnText.textContent = `Proceed to Pay ${formattedFee}`;
+
+            // Update Terms & Conditions modal text dynamically without revealing Senior/Junior labels
+            termsDynamicFeeParagraph.innerHTML = `
+                A mandatory, non-refundable <strong>Application Processing Fee of ${formattedFee}</strong> for your selected role (<strong>${escapeHtml(roleObj.title)}</strong>) is required to register, verify, and process your job application. Payment is collected securely via <strong>Paystack</strong> using Mobile Money (MTN, Telecel, AT) or Debit/Credit Card (Visa/Mastercard).
+            `;
+        }
+
+        // Combobox Event Listeners
+        roleSearchInput.addEventListener('focus', openRoleDropdown);
+
+        roleSearchInput.addEventListener('input', () => {
+            if (selectedRoleObj && roleSearchInput.value !== selectedRoleObj.title) {
+                selectedRoleObj = null;
+                selectedRoleValue.value = '';
+                selectedRoleConfirmation.classList.add('hidden');
+                updateDynamicFeeUI(null);
+            }
+            clearRoleSelectionBtn.classList.toggle('hidden', roleSearchInput.value.length === 0);
+            renderRoleDropdown(roleSearchInput.value);
+            roleDropdownPanel.classList.remove('hidden');
+        });
+
+        toggleRoleDropdownBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (roleDropdownPanel.classList.contains('hidden')) {
+                openRoleDropdown();
+                roleSearchInput.focus();
+            } else {
+                closeRoleDropdown();
+            }
+        });
+
+        clearRoleSelectionBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            clearRoleSelection();
+            openRoleDropdown();
+        });
+
+        roleDropdownPanel.addEventListener('click', (e) => {
+            const itemBtn = e.target.closest('.role-option-item');
+            if (!itemBtn) return;
+            const title = itemBtn.dataset.roleTitle;
+            const found = ROLE_MAP.get(title);
+            if (found) selectRole(found);
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!document.getElementById('roleSelectorContainer').contains(e.target)) {
+                closeRoleDropdown();
+            }
+        });
+
+        /**
+         * ====================================================================
+         * 6. TERMS & CONDITIONS MODAL CONTROLS
+         * ====================================================================
+         */
+        function openTermsModal() {
+            termsModal.classList.remove('hidden');
+        }
+        function closeTermsModal() {
+            termsModal.classList.add('hidden');
+        }
+
+        document.getElementById('topViewTermsBtn').addEventListener('click', openTermsModal);
+        document.getElementById('inlineTermsLink').addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openTermsModal();
+        });
+        document.getElementById('footerTermsBtn').addEventListener('click', openTermsModal);
+        document.getElementById('closeTermsModalX').addEventListener('click', closeTermsModal);
+        document.getElementById('closeTermsModalBtn').addEventListener('click', closeTermsModal);
+
+        document.getElementById('acceptAndCheckTermsBtn').addEventListener('click', () => {
+            termsCheckbox.checked = true;
+            termsErrorMsg.classList.add('hidden');
+            closeTermsModal();
+            showToast('Terms Accepted', 'You have accepted the Terms & Conditions.', 'success');
+        });
+
+        termsCheckbox.addEventListener('change', () => {
+            if (termsCheckbox.checked) {
+                termsErrorMsg.classList.add('hidden');
+            }
+        });
+
+        /**
+         * ====================================================================
+         * 7. OPTIONAL CV / RESUME FILE ATTACHMENT
+         * ====================================================================
+         */
         const cvUploadInput = document.getElementById('cvUpload');
         const uploadPrompt = document.getElementById('uploadPrompt');
         const filePreview = document.getElementById('filePreview');
         const fileNameDisplay = document.getElementById('fileNameDisplay');
         const fileSizeDisplay = document.getElementById('fileSizeDisplay');
         const removeFileBtn = document.getElementById('removeFileBtn');
-        const submitAnotherBtn = document.getElementById('submitAnotherBtn');
 
-        // ============================================================================
-        // TERMS & CONDITIONS MODAL LOGIC
-        // ============================================================================
-        agreeTermsCheckbox.addEventListener('change', () => {
-            acceptTermsBtn.disabled = !agreeTermsCheckbox.checked;
-        });
-
-        acceptTermsBtn.addEventListener('click', () => {
-            if (!agreeTermsCheckbox.checked) return;
-            termsModal.classList.add('hidden');
-            showToast('Terms Accepted', 'You may now complete your job application.', 'success');
-        });
-
-        reopenTermsBtn.addEventListener('click', () => termsModal.classList.remove('hidden'));
-        footerTermsBtn.addEventListener('click', () => termsModal.classList.remove('hidden'));
-
-        // ============================================================================
-        // SKILL CLASSIFICATION TABS & DYNAMIC ROLES
-        // ============================================================================
-        function selectTier(tier) {
-            activeTier = tier;
-            activeTierBadge.textContent = tier;
-
-            const badgeStyles = {
-                'Skilled': 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800',
-                'Semi-Skilled': 'text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800',
-                'Non-Skilled': 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800'
-            };
-            activeTierBadge.className = badgeStyles[tier];
-
-            tierTabBtns.forEach((btn) => {
-                const isSelected = btn.dataset.tier === tier;
-                const icon = btn.querySelector('svg, i');
-                if (isSelected) {
-                    btn.classList.remove('border-slate-200', 'bg-white', 'hover:border-slate-300');
-                    btn.classList.add('border-emerald-600', 'bg-emerald-50/70');
-                    if (icon) {
-                        icon.classList.remove('text-slate-400');
-                        icon.classList.add('text-emerald-600');
-                    }
-                } else {
-                    btn.classList.remove('border-emerald-600', 'bg-emerald-50/70');
-                    btn.classList.add('border-slate-200', 'bg-white', 'hover:border-slate-300');
-                    if (icon) {
-                        icon.classList.remove('text-emerald-600');
-                        icon.classList.add('text-slate-400');
-                    }
-                }
-            });
-
-            // Populate Roles Dropdown
-            const roles = ROLES_BY_TIER[tier] || [];
-            jobRoleSelect.innerHTML = `<option value="">Select a ${tier} role / position...</option>`;
-            roles.forEach((role) => {
-                const opt = document.createElement('option');
-                opt.value = role;
-                opt.textContent = role;
-                jobRoleSelect.appendChild(opt);
-            });
-
-            customRoleWrapper.classList.add('hidden');
-            customRoleInput.value = '';
-        }
-
-        tierTabBtns.forEach((btn) => {
-            btn.addEventListener('click', () => selectTier(btn.dataset.tier));
-        });
-
-        jobRoleSelect.addEventListener('change', () => {
-            if (jobRoleSelect.value === 'Other (Specify Role)') {
-                customRoleWrapper.classList.remove('hidden');
-                customRoleInput.focus();
-            } else {
-                customRoleWrapper.classList.add('hidden');
-                customRoleInput.value = '';
-            }
-        });
-
-        // ============================================================================
-        // OPTIONAL CV FILE UPLOAD
-        // ============================================================================
         cvUploadInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
@@ -931,27 +1163,35 @@
             uploadPrompt.classList.remove('hidden');
         });
 
-        // ============================================================================
-        // FORM VALIDATION & PAYSTACK CHECKOUT
-        // ============================================================================
+        /**
+         * ====================================================================
+         * 8. FORM VALIDATION & PAYSTACK CHECKOUT
+         * ====================================================================
+         */
         function validateForm() {
             let isValid = true;
-            const rules = [
-                { id: 'jobRole', check: (v) => v !== '' },
+
+            // 1. Validate Role Selection
+            if (!selectedRoleObj || !ROLE_MAP.has(selectedRoleValue.value)) {
+                isValid = false;
+                roleSearchInput.classList.add('border-rose-500', 'bg-rose-50/40');
+                roleErrorMsg.classList.remove('hidden');
+            } else {
+                roleSearchInput.classList.remove('border-rose-500', 'bg-rose-50/40');
+                roleErrorMsg.classList.add('hidden');
+            }
+
+            // 2. Validate Standard Fields
+            const fieldRules = [
                 { id: 'fullName', check: (v) => v.trim().length >= 2 },
                 { id: 'email', check: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) },
                 { id: 'phone', check: (v) => v.replace(/\D/g, '').length >= 9 },
-                { id: 'gender', check: (v) => v !== '' },
-                { id: 'age', check: (v) => v !== '' && Number(v) >= 16 && Number(v) <= 75 },
+                { id: 'cityRegion', check: (v) => v.trim().length >= 2 },
                 { id: 'qualification', check: (v) => v !== '' },
                 { id: 'experience', check: (v) => v !== '' && Number(v) >= 0 && Number(v) <= 50 }
             ];
 
-            if (jobRoleSelect.value === 'Other (Specify Role)') {
-                rules.push({ id: 'customRoleInput', check: (v) => v.trim().length >= 2 });
-            }
-
-            rules.forEach(({ id, check }) => {
+            fieldRules.forEach(({ id, check }) => {
                 const input = document.getElementById(id);
                 const errEl = input.parentElement.querySelector('.error-msg');
                 if (!check(input.value)) {
@@ -964,28 +1204,38 @@
                 }
             });
 
-            if (!isValid) {
-                showToast('Incomplete Form', 'Please complete all required fields highlighted in red.', 'error');
+            // 3. Validate Terms & Conditions Checkbox
+            if (!termsCheckbox.checked) {
+                isValid = false;
+                termsErrorMsg.classList.remove('hidden');
+            } else {
+                termsErrorMsg.classList.add('hidden');
             }
+
+            if (!isValid) {
+                showToast('Incomplete Application', 'Please complete all required fields and accept the terms and conditions.', 'error');
+            }
+
             return isValid;
         }
 
-        function collectApplicantData() {
-            const chosenRole = jobRoleSelect.value === 'Other (Specify Role)'
-                ? customRoleInput.value.trim()
-                : jobRoleSelect.value;
-
+        function collectApplicationPayload() {
+            const roleInfo = selectedRoleObj;
             return {
                 fullName: document.getElementById('fullName').value.trim(),
                 email: document.getElementById('email').value.trim(),
                 phone: document.getElementById('phone').value.trim(),
-                gender: document.getElementById('gender').value,
-                age: Number(document.getElementById('age').value),
+                cityRegion: document.getElementById('cityRegion').value.trim(),
                 qualification: document.getElementById('qualification').value,
                 experience: Number(document.getElementById('experience').value),
-                category: activeTier, // "Skilled", "Semi-Skilled", or "Non-Skilled"
-                role: chosenRole,
-                cvFileName: selectedCvFile ? selectedCvFile.name : 'None'
+                role: roleInfo.title,
+                industry: roleInfo.industry,
+                positionTier: roleInfo.tier, // "Junior Position" | "Senior Position" (Hidden on UI, visible in developer.html)
+                feeAmount: roleInfo.fee,     // 150 | 250
+                coverSummary: document.getElementById('coverSummary').value.trim() || 'None',
+                cvFileName: selectedCvFile ? selectedCvFile.name : 'None',
+                cvFileSize: selectedCvFile ? formatBytes(selectedCvFile.size) : 'N/A',
+                termsAccepted: true
             };
         }
 
@@ -993,16 +1243,17 @@
             e.preventDefault();
             if (!validateForm()) return;
 
-            pendingApplicant = collectApplicantData();
+            pendingSubmission = collectApplicationPayload();
+            const amountPesewas = pendingSubmission.feeAmount * 100; // 15000 or 25000
 
-            // If placeholder key is still present, open built-in Paystack Test Mode simulator
+            // If placeholder key is active, trigger built-in Paystack Test Mode simulator
             if (DEFAULT_PAYSTACK_PUBLIC_KEY === 'pk_test_0000000000000000000000000000000000000000') {
-                openTestPaystackModal(pendingApplicant);
+                openTestPaystackModal(pendingSubmission);
                 return;
             }
 
             if (typeof PaystackPop === 'undefined') {
-                showToast('Paystack Unavailable', 'Could not load Paystack checkout script. Check your internet connection.', 'error');
+                showToast('Paystack Unavailable', 'Could not load Paystack checkout. Check your internet connection.', 'error');
                 return;
             }
 
@@ -1012,26 +1263,21 @@
             try {
                 const handler = PaystackPop.setup({
                     key: DEFAULT_PAYSTACK_PUBLIC_KEY,
-                    email: pendingApplicant.email,
-                    amount: APPLICATION_FEE_PESEWAS, // 10100 pesewas = GHS 101.00
+                    email: pendingSubmission.email,
+                    amount: amountPesewas,
                     currency: 'GHS',
                     channels: ['mobile_money', 'card'],
                     ref: reference,
                     metadata: {
                         custom_fields: [
-                            { display_name: 'Full Name', variable_name: 'full_name', value: pendingApplicant.fullName },
-                            { display_name: 'Phone', variable_name: 'phone', value: pendingApplicant.phone },
-                            { display_name: 'Category', variable_name: 'category', value: pendingApplicant.category },
-                            { display_name: 'Role', variable_name: 'role', value: pendingApplicant.role },
-                            { display_name: 'Qualification', variable_name: 'qualification', value: pendingApplicant.qualification },
-                            { display_name: 'Gender', variable_name: 'gender', value: pendingApplicant.gender },
-                            { display_name: 'Age', variable_name: 'age', value: pendingApplicant.age },
-                            { display_name: 'Experience', variable_name: 'experience', value: pendingApplicant.experience },
-                            { display_name: 'CV Filename', variable_name: 'cv_filename', value: pendingApplicant.cvFileName }
+                            { display_name: 'Full Name', variable_name: 'fullName', value: pendingSubmission.fullName },
+                            { display_name: 'Desired Role', variable_name: 'role', value: pendingSubmission.role },
+                            { display_name: 'Position Tier', variable_name: 'positionTier', value: pendingSubmission.positionTier },
+                            { display_name: 'Fee Amount (GHS)', variable_name: 'feeAmount', value: pendingSubmission.feeAmount }
                         ]
                     },
                     callback: function (response) {
-                        saveToFirebaseAndShowReceipt(pendingApplicant, response.reference, paymentMode);
+                        saveApplicationToFirebase(pendingSubmission, response.reference, paymentMode);
                     },
                     onClose: function () {
                         showToast('Payment Cancelled', 'You closed the Paystack window before completing payment.', 'info');
@@ -1039,20 +1285,23 @@
                 });
                 handler.openIframe();
             } catch (err) {
-                console.error('Paystack error:', err);
+                console.error('Paystack initialization error:', err);
                 showToast('Payment Error', 'Unable to open Paystack checkout. Please verify your Paystack Public Key.', 'error');
             }
         });
 
-        // ============================================================================
-        // BUILT-IN PAYSTACK TEST MODE SIMULATOR LOGIC
-        // ============================================================================
+        /**
+         * ====================================================================
+         * 9. BUILT-IN PAYSTACK TEST MODE SIMULATOR
+         * ====================================================================
+         */
         function openTestPaystackModal(applicant) {
             document.getElementById('simEmailDisplay').textContent = applicant.email;
+            document.getElementById('simAmountHeader').textContent = `GHS ${applicant.feeAmount}.00`;
             document.getElementById('simMomoNumber').value = applicant.phone;
             switchSimChannel('momo');
             confirmSimPayBtn.disabled = false;
-            confirmSimPayText.textContent = 'Simulate Payment of GHS 101.00';
+            confirmSimPayText.textContent = `Simulate Successful Payment (GHS ${applicant.feeAmount}.00)`;
             testPaystackModal.classList.remove('hidden');
         }
 
@@ -1079,27 +1328,28 @@
             }
         }
 
+        document.getElementById('simTabMomo').addEventListener('click', () => switchSimChannel('momo'));
+        document.getElementById('simTabCard').addEventListener('click', () => switchSimChannel('card'));
+        document.getElementById('cancelSimPayBtn').addEventListener('click', closeTestPaystackModal);
+
         confirmSimPayBtn.addEventListener('click', async () => {
-            if (!pendingApplicant) return;
+            if (!pendingSubmission) return;
             confirmSimPayBtn.disabled = true;
             confirmSimPayText.textContent = 'Processing & Syncing to Cloud...';
 
             const testRef = 'TEST-CC-' + Date.now().toString().slice(-6) + '-' + Math.floor(100 + Math.random() * 900);
-            await saveToFirebaseAndShowReceipt(pendingApplicant, testRef, 'Test');
+            await saveApplicationToFirebase(pendingSubmission, testRef, 'Test');
             closeTestPaystackModal();
         });
 
-        // ============================================================================
-        // SAVE TO FIREBASE REALTIME DATABASE & RENDER RECEIPT
-        // ============================================================================
-        async function saveToFirebaseAndShowReceipt(applicant, paymentRef, paymentMode) {
-            if (!db) {
-                showToast('Database Error', 'Firebase is not initialized. Please refresh the page and try again.', 'error');
-                return;
-            }
-
-            const newRef = db.ref('applications').push();
-            const recordId = newRef.key;
+        /**
+         * ====================================================================
+         * 10. SAVE TO FIREBASE REALTIME DATABASE & DISPLAY RECEIPT
+         * ====================================================================
+         */
+        async function saveApplicationToFirebase(applicant, paymentReference, paymentMode) {
+            const newAppRef = push(ref(db, 'applications'));
+            const recordId = newAppRef.key;
             const submittedAt = new Date().toISOString();
 
             const record = {
@@ -1107,26 +1357,32 @@
                 fullName: applicant.fullName,
                 email: applicant.email,
                 phone: applicant.phone,
-                gender: applicant.gender,
-                age: applicant.age,
+                cityRegion: applicant.cityRegion,
                 qualification: applicant.qualification,
                 experience: applicant.experience,
-                category: applicant.category,
                 role: applicant.role,
-                cvFileName: applicant.cvFileName || 'None',
-                paymentRef: paymentRef,
-                amountPaid: 'GHS 101.00',
+                industry: applicant.industry,
+                positionTier: applicant.positionTier, // "Junior Position" | "Senior Position"
+                feeAmount: applicant.feeAmount,       // 150 | 250
+                amountPaid: `GHS ${applicant.feeAmount}.00`,
+                coverSummary: applicant.coverSummary,
+                cvFileName: applicant.cvFileName,
+                cvFileSize: applicant.cvFileSize,
+                paymentReference: paymentReference,
+                paymentRef: paymentReference,
+                paymentStatus: 'Paid',
                 paymentMode: paymentMode,
+                termsAccepted: true,
                 submittedAt: submittedAt
             };
 
             try {
-                await newRef.set(record);
+                await set(newAppRef, record);
                 renderReceipt(record);
-                showToast('Application Saved', 'Synced to CareerConnect Cloud Database in real time.', 'success');
+                showToast('Application Submitted', 'Your application and payment synced to CareerConnect Cloud.', 'success');
             } catch (err) {
                 console.error('Firebase write error:', err);
-                showToast('Cloud Sync Error', 'Payment succeeded, but saving to the cloud failed. Check your internet connection or Firebase rules.', 'error');
+                showToast('Cloud Sync Warning', 'Payment succeeded, but saving to Firebase failed. Check database rules or internet connection.', 'error');
                 renderReceipt(record);
             }
         }
@@ -1137,18 +1393,19 @@
                 timeStyle: 'short'
             });
 
-            document.getElementById('recRef').textContent = record.paymentRef;
+            document.getElementById('recSubtitle').textContent =
+                `Your ${record.amountPaid} Application Processing Fee has been received and synced to CareerConnect Cloud.`;
+            document.getElementById('recRef').textContent = record.paymentReference;
             document.getElementById('recDate').textContent = readableDate;
             document.getElementById('recAmount').textContent = record.amountPaid;
-            document.getElementById('recMode').textContent = record.paymentMode;
+            document.getElementById('recStatus').textContent = `${record.paymentStatus} (${record.paymentMode})`;
+
             document.getElementById('recName').textContent = record.fullName;
+            document.getElementById('recRole').textContent = record.role;
             document.getElementById('recEmail').textContent = record.email;
             document.getElementById('recPhone').textContent = record.phone;
-            document.getElementById('recGenderAge').textContent = `${record.gender}, ${record.age} yrs`;
-            document.getElementById('recCategory').textContent = record.category;
-            document.getElementById('recRole').textContent = record.role;
-            document.getElementById('recQual').textContent = record.qualification;
-            document.getElementById('recExp').textContent = `${record.experience} ${record.experience === 1 ? 'Year' : 'Years'}`;
+            document.getElementById('recCity').textContent = record.cityRegion;
+            document.getElementById('recQualExp').textContent = `${record.qualification} (${record.experience} ${record.experience === 1 ? 'yr' : 'yrs'} exp)`;
             document.getElementById('recCv').textContent = record.cvFileName;
 
             formSection.classList.add('hidden');
@@ -1156,10 +1413,11 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Reset Form for Another Application
-        submitAnotherBtn.addEventListener('click', () => {
+        document.getElementById('printReceiptBtn').addEventListener('click', () => window.print());
+
+        document.getElementById('submitAnotherBtn').addEventListener('click', () => {
             form.reset();
-            selectTier('Skilled');
+            clearRoleSelection();
             selectedCvFile = null;
             filePreview.classList.add('hidden');
             uploadPrompt.classList.remove('hidden');
@@ -1168,15 +1426,29 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
-        // ============================================================================
-        // UTILITIES & INITIALIZATION
-        // ============================================================================
+        /**
+         * ====================================================================
+         * 11. UTILITIES & INITIALIZATION
+         * ====================================================================
+         */
         function formatBytes(bytes) {
             if (bytes === 0) return '0 Bytes';
             const k = 1024;
             const sizes = ['Bytes', 'KB', 'MB'];
             const i = Math.floor(Math.log(bytes) / Math.log(k));
             return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(str) {
+            return String(str ?? '').replace(/"/g, '&quot;');
         }
 
         function showToast(title, message, type = 'info') {
@@ -1205,10 +1477,11 @@
             banner.classList.remove('translate-y-0', 'opacity-100');
             banner.classList.add('translate-y-[-150%]', 'opacity-0');
         }
+        document.getElementById('closeToastBtn').addEventListener('click', hideToast);
 
-        // Initialize Page
+        // Bootstrap
         document.getElementById('currentYear').textContent = new Date().getFullYear();
-        selectTier('Skilled');
+        renderRoleDropdown('');
         if (typeof lucide !== 'undefined') lucide.createIcons();
     </script>
 </body>
